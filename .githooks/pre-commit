@@ -1,0 +1,7 @@
+#!/bin/sh
+# Restamp asset URLs in index.html so a deploy never serves a mix of old and new files.
+# Enable once per clone with:  git config core.hooksPath .githooks
+if git diff --cached --name-only | grep -qE '^(css|js)/|^index\.html$'; then
+  node tools/stamp.mjs || exit 1
+  git add index.html
+fi
