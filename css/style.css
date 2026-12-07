@@ -326,3 +326,38 @@ select,input{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);bo
 .qp-sq .qp-five{grid-template-columns:repeat(3,1fr)}.qp-pc select{width:100%;margin-top:6px;min-height:32px;padding:4px 6px;font-size:12.5px}
 .qp-sw{display:flex;align-items:center;gap:6px}.qp-sw>span{font:600 10.5px Inter,sans-serif;letter-spacing:.14em;color:#8a8780;text-transform:uppercase;margin-right:6px}
 .qp-sw button{width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.qp-sw button.on{border-color:#f5b041}
+
+/* ===== franchise team picker ===== */
+.fpk-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.fpk{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:16px 16px 14px;text-align:left;cursor:pointer;border-radius:16px;border:1px solid var(--cardb);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 30%,transparent),transparent 55%),var(--card);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.fpk::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--ac)}
+.fpk:hover,.fpk:focus-visible{transform:translateY(-3px);border-color:color-mix(in srgb,var(--ac) 70%,transparent);box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--ac) 35%,transparent);outline:none}
+.fpk-top{display:flex;align-items:center;gap:12px}
+.fpk-nm{flex:1;display:flex;flex-direction:column;line-height:1.05}
+.fpk-nm small{font:600 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.fpk-nm b{font:700 22px/1.05 Oswald,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;margin-top:3px}
+.fpk-nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpk-ovr{flex:none;display:flex;flex-direction:column;align-items:center;padding:6px 9px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}
+.fpk-ovr b{font:700 24px/1 Oswald,system-ui,sans-serif}
+.fpk-ovr small{font:600 9px system-ui,sans-serif;letter-spacing:.16em;color:var(--mute);margin-top:2px}
+.fpk-tag{align-self:flex-start;font:600 11px system-ui,sans-serif;letter-spacing:.06em;padding:4px 9px;border-radius:999px;border:1px solid}
+.fpk-tag.hi{color:#4ade80;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.fpk-tag.mid{color:#fbbf24;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.fpk-tag.lo{color:#93c5fd;border-color:rgba(147,197,253,.35);background:rgba(147,197,253,.08)}
+.fpk-rs{display:flex;flex-direction:column;gap:6px}
+.fpk-r{display:grid;grid-template-columns:30px 1fr 22px;align-items:center;gap:8px;font-size:12px}
+.fpk-r em{font-style:normal;font-weight:600;letter-spacing:.08em;color:var(--mute)}
+.fpk-r i{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.fpk-r u{display:block;height:100%;border-radius:3px;background:var(--ac)}
+.fpk-r b{text-align:right;font-variant-numeric:tabular-nums}
+.fpk-star{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+.fpk-star span{grid-column:1/-1;font-size:11px;letter-spacing:.06em;color:var(--mute)}
+.fpk-star b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpk-star em{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.fpk-go{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:10px;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:background .18s,color .18s,border-color .18s}
+.fpk-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.fpk:hover .fpk-go,.fpk:focus-visible .fpk-go{background:var(--acc);border-color:var(--acc);color:#1a0d05}
+.fpk:hover .fpk-go svg{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.fpk,.fpk-go,.fpk-go svg{transition:none}.fpk:hover{transform:none}}

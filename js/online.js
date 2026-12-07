@@ -105,11 +105,25 @@ function renderOnlineLobby(){const body=$('#onBody');if(!body||!NET.ok)return;
   $$('[data-om]').forEach(b=>b.onclick=()=>{NET.sel=b.dataset.om;$$('[data-om]').forEach(x=>x.classList.toggle('sel',x===b))});
   $('#onFind').onclick=()=>{store.set('hwl-oteam',NET.team);NET.mode=NET.sel;netSet({nm:NET.nick||'Player',q:NET.mode,qt:Date.now(),gm:null,tm:teamC(team(NET.team))});renderOnlineLobby();netOnPeers({})};
   netSet({nm:NET.nick||'Player',tn:tname(team(NET.team)||L.teams[0])})}
+/* franchise picker: one card per team with its logo, overall, a contender/rebuild tag, key ratings and best player */
+function fpkCard(t){const R=Object.fromEntries(teamRates(t)),o=teamOvr(t),rank=L.teams.map(teamOvr).filter(x=>x>o).length+1,n=L.teams.length;
+  const tier=rank<=Math.ceil(n/3)?['Contender','hi']:rank>n-Math.ceil(n/3)?['Rebuild','lo']:['Playoff hopeful','mid'];
+  const star=ros(t).slice().sort((a,b)=>ovr(b)-ovr(a))[0],ac=lum(t.c1)<.2?t.c2:t.c1,w=v=>Math.max(6,Math.min(100,(v-40)/55*100)).toFixed(0);
+  const bar=(k,lbl)=>`<span class="fpk-r"><em>${lbl}</em><i><u style="width:${w(R[k])}%"></u></i><b>${R[k]}</b></span>`;
+  return `<button class="fpk" data-pick="${esc(t.id)}" style="--c1:${esc(t.c1)};--ac:${esc(ac)}">
+    <span class="fpk-top">${badge(t,54)}<span class="fpk-nm"><small>${esc(t.city||'')}</small><b>${esc(t.name||tname(t))}</b></span><span class="fpk-ovr"><b>${o}</b><small>OVR</small></span></span>
+    <span class="fpk-tag ${tier[1]}">${tier[0]} · #${rank} of ${n}</span>
+    <span class="fpk-rs">${bar('Offense','OFF')}${bar('Defense','DEF')}${bar('Rebounding','REB')}</span>
+    ${star?`<span class="fpk-star"><span>★ Best player</span><b>${esc(star.name)}</b><em>${star.pos} · ${ovr(star)}</em></span>`:''}
+    <span class="fpk-go">Choose team <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`}
+/* shrink long team names (LUMBERJACKS, BARRACUDAS) until they fit beside the logo and OVR box */
+function fpkFit(){$$('.fpk-nm b').forEach(b=>{b.style.fontSize='';let f=22;while(b.scrollWidth>b.clientWidth&&f>13){f--;b.style.fontSize=f+'px'}})}
+addEventListener('resize',()=>{if(view==='season'&&$('.fpk'))fpkFit()});
 function renderSeason(){
   const v=$('#v-season');
   if(!SS||!team(SS.user)){v.innerHTML=`${pgHero('New franchise','Franchise','Mode',`Run a team for as many years as you like: seasons, playoffs, All-Star weekend, then the draft, re-signings and free agency. Each season, every team plays every other team once (${L.teams.length-1} games). The top ${L.teams.length>=12?'eight':'four'} make the playoffs, and every round is best-of-3. Pick your franchise below.`)}
-    <div class="teams">${L.teams.map(t=>`<button class="tc" data-pick="${esc(t.id)}"><i style="background:${esc(t.c1)}"></i><span><b>${esc(tname(t))}</b><small>${teamOvr(t)} OVR · star ${esc(ros(t).slice().sort((a,b)=>ovr(b)-ovr(a))[0]?.name||'')}</small></span></button>`).join('')}</div>`;
-    $$('[data-pick]').forEach(b=>b.onclick=()=>{newSeason(b.dataset.pick);renderSeason()});return}
+    <div class="fpk-grid">${L.teams.map(fpkCard).join('')}</div>`;
+    $$('[data-pick]').forEach(b=>b.onclick=()=>{newSeason(b.dataset.pick);renderSeason()});fpkFit();if(document.fonts)document.fonts.ready.then(()=>{if($('.fpk'))fpkFit()});return}
   ensureFranchise();if(SS.phase==='off'){renderOffseason(v);return}
   const me=team(SS.user),st=standings(),games=todayGames(),mine=games.find(([h,a])=>h===me.id||a===me.id);
   let next='';
