@@ -32,7 +32,7 @@ const r10=v=>Math.round((v||0)*10),r100=v=>Math.round((v||0)*100);
 function netSnap(){const g=G,b=g.ball,M=NET.match;if(!g||!M)return;const idx=e=>e?g.P.indexOf(e):-1;
   const tk=g.ticker;if(tk&&tk!==NET._tk){NET._tk=tk;NET.tkId++}
   const s={id:M.id,q:++NET.seq,
-    g:[NST.indexOf(g.state),g.q,r10(g.clock),r10(g.sc),g.poss==null?-1:g.poss,g.score[0],g.score[1],g.tf[0],g.tf[1],g.to[0],g.to[1],g.swap?1:0,g.crossed?1:0,g.ft?idx(g.ft.e):-1,g.ft?NFT.indexOf(g.ft.ph):-1,g.ft?r100(g.ft.t):0],
+    g:[NST.indexOf(g.state),g.q,r10(g.clock),r10(g.sc),g.poss==null?-1:g.poss,g.score[0],g.score[1],g.tf[0],g.tf[1],g.to[0],g.to[1],g.swap?1:0,g.crossed?1:0,g.ft?idx(g.ft.e):-1,g.ft?NFT.indexOf(g.ft.ph):-1,g.ft?r100(g.ft.t):0,r100(g.punch),r100(g.flash),g.slow>0?1:0],
     b:[r10(b.x),r10(b.y),r10(b.z),NBS.indexOf(b.state),b.state==='held'?idx(b.holder):-1,b.shot?idx(b.shot.e):-1,r100(b.t),r10(b.hx),r10(b.hy)],
     p:g.P.map(e=>{const c=celOf(e);return[r10(e.x),r10(e.y),r100(e.fx),r100(e.fy),r10(e.vx),r10(e.vy),r100(e.jump),r100(e.dunkT),ros(g.teams[e.t]).indexOf(e.pl),e.sm?1:0,c?NCEL.indexOf(c.k):-1,r100(e.fallT),r100(e.fallD),r100(e.fallX),r100(e.fallY),r100(e.stun),e.human==='p1'?1:e.human==='p2'?2:0]}),
     rf:(g.refs||[]).map(r=>[r10(r.x),r10(r.y),r100(r.fx),r100(r.fy)]),
@@ -44,7 +44,7 @@ function netSnap(){const g=G,b=g.ball,M=NET.match;if(!g||!M)return;const idx=e=>
 function netApply(dt){const g=G,s=NET.last;g.time+=dt;if(!s){return}
   if(performance.now()-NET.lastAt>6000&&g.state!=='final'){netLost('Lost connection to the host.');return}
   const a=s.g;const st=NST[a[0]]||'play';g.q=a[1];g.clock=a[2]/10;g.sc=a[3]/10;g.poss=a[4]<0?null:a[4];g.score=[a[5],a[6]];g.tf=[a[7],a[8]];g.to=[a[9],a[10]];g.swap=!!a[11];g.crossed=!!a[12];
-  g.ft=a[13]>=0?{e:g.P[a[13]],ph:NFT[a[14]]||'set',t:a[15]/100,dir:1,n:1,i:0}:null;
+  g.ft=a[13]>=0?{e:g.P[a[13]],ph:NFT[a[14]]||'set',t:a[15]/100,dir:1,n:1,i:0}:null;g.punch=(a[16]||0)/100;g.flash=(a[17]||0)/100;g.slowBars=!!a[18];
   const k=Math.min(1,dt*14);
   s.p.forEach((v,i)=>{const e=g.P[i];if(!e)return;const tx=v[0]/10,ty=v[1]/10;if(Math.hypot(tx-e.x,ty-e.y)>8){e.x=tx;e.y=ty}else{e.x+=(tx-e.x)*k;e.y+=(ty-e.y)*k}
     e.fx=v[2]/100;e.fy=v[3]/100;e.vx=v[4]/10;e.vy=v[5]/10;e.jump=v[6]/100;e.dunkT=v[7]/100;const rr=ros(g.teams[e.t]);if(v[8]>=0&&rr[v[8]]&&e.pl!==rr[v[8]])e.pl=rr[v[8]];e.sm=v[9]?{}:null;

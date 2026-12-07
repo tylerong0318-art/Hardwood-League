@@ -84,7 +84,7 @@ function update(dt){if(G)trackFlow(G);
 function draw(){if(view3d)draw3D();else draw2D();drawHype()}
 function drawHype(){const g=G;if(!g||!CW)return;cx.setTransform(DPR,0,0,DPR,0,0);
   if(g.flash>0){cx.fillStyle=`rgba(255,244,220,${Math.min(.35,g.flash*.4)})`;cx.fillRect(0,0,CW,CH)}
-  if(g.slow>0){cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(0,0,CW,CH*.06);cx.fillRect(0,CH*.94,CW,CH*.06)}
+  if(g.slow>0||g.slowBars){cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(0,0,CW,CH*.06);cx.fillRect(0,CH*.94,CW,CH*.06)}
   if(g.chanting&&!(g.boo>0)&&g.state==='play'){const ph=Math.floor(g.time*2.2)%3,txt=ph===0?'DE-':ph===1?'FENSE!':'';if(txt){cx.font=`700 ${clamp(CW*.04,22,48)}px Oswald,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.6)';cx.strokeText(txt,CW/2,CH*.13);cx.fillStyle='#fde047';cx.fillText(txt,CW/2,CH*.13)}}
   if(g.clutch&&g.state==='play'){const a=.25+.2*Math.sin(g.time*6);cx.strokeStyle=`rgba(253,224,71,${a})`;cx.lineWidth=6;cx.strokeRect(3,3,CW-6,CH-6)}
   if(g.intro>0&&!g.demo){const k=Math.min(1,(3.4-g.intro)*3,g.intro*2),w=Math.min(CW*.86,640),h=62,x0=(CW-w)/2,y0=CH*.72;cx.globalAlpha=k;

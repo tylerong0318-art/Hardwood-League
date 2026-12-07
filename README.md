@@ -85,6 +85,7 @@ js/league.js          teams, players, ratings
 js/sim.js             simulated games (no graphics)
 js/court.js           2D court drawing
 js/engine.js          the playable game: physics, AI, rules
+js/feel.js            game feel: screen shake, zoom, controller rumble, posterizers
 js/input.js           keyboard and gamepad
 js/loop.js            frame loop and 2D rendering
 js/render3d.js        3D broadcast camera renderer

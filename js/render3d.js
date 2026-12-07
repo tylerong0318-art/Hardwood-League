@@ -36,8 +36,8 @@ function draw3D(){
   let fx_=tg.x-cam.x,fy_=tg.y-cam.y,fz_=tg.z-cam.z;const fl=Math.hypot(fx_,fy_,fz_);fx_/=fl;fy_/=fl;fz_/=fl;
   let rx_=-fy_,ry_=fx_;const rl=Math.hypot(rx_,ry_);rx_/=rl;ry_/=rl;
   const ux_=fy_*0-fz_*ry_,uy_=fz_*rx_-fx_*0,uz_=fx_*ry_-fy_*rx_;
-  const pz=g.punch||0,F=CW*CM.F*(1+.14*pz),cy0=CH*.38+(pz?(Math.random()-.5)*7*pz:0);
-  const shx=pz?(Math.random()-.5)*8*pz:0;
+  const pz=g.punch||0,F=CW*CM.F*(1+.14*pz),cy0=CH*.38+(pz&&!CALM.matches?(Math.random()-.5)*7*pz:0);
+  const shx=pz&&!CALM.matches?(Math.random()-.5)*8*pz:0;
   const P=(x,y,z=0)=>{const dx=x-cam.x,dy=y-cam.y,dz=z-cam.z,zc=Math.max(.5,dx*fx_+dy*fy_+dz*fz_);return{x:CW*(MO&&innerWidth>820?.64:.5)+shx+(dx*rx_+dy*ry_)/zc*F,y:cy0-(dx*ux_+dy*uy_+dz*uz_)/zc*F,s:F/zc,d:zc}};
   const poly=(pts,fill,stroke,lw,close=true)=>{cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));if(close)cx.closePath();if(fill){cx.fillStyle=fill;cx.fill()}if(stroke){cx.strokeStyle=stroke;cx.lineWidth=lw;cx.stroke()}};
   const W3=(arr,z=0)=>arr.map(([x,y])=>P(x,y,z));
