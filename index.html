@@ -269,7 +269,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 60px}
 .ach-pop{position:fixed;right:18px;top:78px;z-index:9400;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;border-radius:8px;background:#17191e;border:1px solid #3a3d45;border-left:3px solid #f5b041;box-shadow:0 12px 32px rgba(0,0,0,.5);color:#e9e6df;font:500 13.5px Inter,system-ui,sans-serif;transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .ach-pop.in{transform:none}.ach-pop small{display:block;color:#f5b041;font:600 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}.ach-pop b{font:600 16px Oswald,sans-serif;letter-spacing:.03em}
 .ach-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(245,176,65,.12);color:#f5b041}.ach-ico svg{width:20px;height:20px}
-.tro{max-width:1100px;margin:0 auto}.tro-hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:12px;margin:2px 0 18px;border-bottom:1px solid #262930}
+.tro{max-width:none}.tro-hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:12px;margin:2px 0 18px;border-bottom:1px solid #262930}
 .tro-hd h2{margin:0;font:600 26px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}.tro-hd p{margin:0;color:#8a8780}
 .tro-bar{height:6px;border-radius:3px;background:#24272e;margin:0 0 20px;overflow:hidden}.tro-bar i{display:block;height:100%;background:#f5b041}
 .tro-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -470,6 +470,30 @@ th{font-size:12px;color:var(--mute);font-weight:600}td.n,th.n{text-align:right;f
 .cp input[type=range]{width:100%;min-height:28px;padding:0}.cp .sl{display:grid;grid-template-columns:56px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px}
 @media(max-width:600px){h2{font-size:24px}.sbt .pts{font-size:28px}.sbt .nm{display:none}.sbm{gap:8px;padding:6px 8px}.pbp li{grid-template-columns:56px minmax(0,1fr) 56px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== shared page theme (matches the Online page) ===== */
+:root{--acc:#f5b041;--card:rgba(255,255,255,.045);--cardb:rgba(255,255,255,.09)}
+.pgh{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:0 0 18px;padding:26px 30px;border-radius:18px;background:radial-gradient(120% 140% at 0% 0%,#1d1a15 0%,#0e1014 55%,#08090c 100%);border:1px solid rgba(245,176,65,.16)}
+.pgh:before{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;background:radial-gradient(circle at 84% 50%,transparent 0 60px,#fff 61px 63px,transparent 64px),linear-gradient(90deg,transparent calc(84% - 1px),#fff calc(84% - 1px) calc(84% + 1px),transparent calc(84% + 1px))}
+.pgh>*{position:relative}.pgh>div:first-child{flex:1 1 380px}.pgh-r{flex:none}.pgh-k{font:600 11px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8a959e;margin-bottom:8px}
+.pgh h1{margin:0;font:700 clamp(30px,3.4vw,46px)/1 Oswald,system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#fff}
+.pgh h1 span{background:linear-gradient(90deg,#f5b041,#e8912a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pgh p{margin:8px 0 0;max-width:640px;color:#a7b1ba;font-size:15px;line-height:1.5}.pgh-r{display:flex;gap:8px;flex-wrap:wrap}
+.onx-hl h1{font:700 clamp(38px,4.6vw,62px)/.95 Oswald,system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.panel{background:var(--card);border:1px solid var(--cardb);border-radius:16px;backdrop-filter:blur(8px)}
+.panel h2,.panel>h3,.panel .help h3{font-family:Oswald,system-ui,sans-serif;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.panel h2{font-size:20px}.panel>h3{font-size:15px}
+.field>span,th{font:600 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a959e}
+button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px}button:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+.pri,button.pri{background:linear-gradient(180deg,#22262e,#16191f);border:1.5px solid #f5b041;color:#f5b041;font-weight:700}button.pri:hover{filter:none;background:linear-gradient(180deg,#2b2a26,#1b1a17)}
+select,input{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);border-radius:10px}select:focus,input:focus{outline:none;border-color:#f5b041;box-shadow:0 0 0 3px rgba(245,176,65,.18)}
+.seg span{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:10px}.seg input:checked+span{background:rgba(245,176,65,.1);border-color:#f5b041;color:#f5b041}
+.ovr{color:#f5b041;font-family:Oswald,system-ui,sans-serif}.tc{background:var(--card);border:1px solid var(--cardb);border-radius:14px}.tc:hover{border-color:rgba(245,176,65,.45)}
+.shero{border-radius:18px}.shero h1,.shero h2{font-family:Oswald,system-ui,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.qp-tc,.qp-five,.qp-bars,.qp-set,.qp-jr,.tro-c{background:var(--card);border-color:var(--cardb);border-radius:14px}.qp-tc{border-top:3px solid var(--c1)}.qp-pc{border-color:var(--cardb)}
+.qp-br+.qp-br,.qp-bars:before{border-color:rgba(255,255,255,.06)}.qp-jr{border-radius:10px}.qp-jr.on,.tro-c.got{border-color:#f5b041}.qp-arr{border-radius:8px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.qp-go{min-height:0;padding:17px 20px;border-radius:14px;background:linear-gradient(180deg,#22262e,#16191f);border:1.5px solid #f5b041;color:#fff;font:700 20px Oswald,system-ui,sans-serif;letter-spacing:.18em}.qp-go svg{stroke:#f5b041;width:22px;height:22px}.qp-go:hover{background:linear-gradient(180deg,#2b2a26,#1b1a17)}
+.te-ic{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.1);border-radius:10px}.lk{background:rgba(0,0,0,.18);border-color:var(--cardb);border-radius:14px}
 </style></head><body>
 <header class="top"><div class="brand"><span class="ballic"></span>Hardwood League</div>
 <nav id="nav"><button data-v="home" data-m="quick">Quick game</button><button data-v="rosters" data-m="quick">Rosters</button><button data-v="season" data-m="season">Franchise</button><button data-v="trophies">Trophies</button><button data-v="help">Controls</button><button data-v="menu">☰ Menu</button></nav></header>
@@ -497,7 +521,7 @@ th{font-size:12px;color:var(--mute);font-weight:600}td.n,th.n{text-align:right;f
 <section id="v-home" class="view" hidden>
   <div id="homeCourt" hidden></div>
   <div class="qp">
-    <div class="qp-hd"><h1>Quick Play</h1><p>Exhibition · any two teams</p></div>
+    <div class="pgh"><div><div class="pgh-k">Exhibition</div><h1>Quick <span>Play</span></h1><p>Pick any two teams, choose your uniforms and tip off.</p></div></div>
     <select id="qHome" hidden></select><select id="qAway" hidden></select>
     <div class="qp-face">
       <div class="qp-side" id="qpH"></div>
@@ -539,7 +563,7 @@ th{font-size:12px;color:var(--mute);font-weight:600}td.n,th.n{text-align:right;f
 
 <section id="v-trophies" class="view" hidden></section>
 <section id="v-help" class="view" hidden>
-  <h2 style="margin-bottom:12px">Controls</h2>
+  <div class="pgh"><div><div class="pgh-k">How to play</div><h1>Game <span>Controls</span></h1><p>Keyboard for one or two players, plus gamepad support.</p></div></div>
   <div class="grid">
   <div class="panel help"><h3 style="margin-bottom:8px">1 player (keyboard)</h3><table>
     <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</td></tr>
@@ -2323,7 +2347,7 @@ function renderOnlineLobby(){const body=$('#onBody');if(!body||!NET.ok)return;
   netSet({nm:NET.nick||'Player',tn:tname(team(NET.team)||L.teams[0])})}
 function renderSeason(){
   const v=$('#v-season');
-  if(!SS||!team(SS.user)){v.innerHTML=`<h2 style="margin-bottom:6px">Start a franchise</h2><p class="note" style="margin:0 0 14px">Run a team for as many years as you like: seasons, playoffs, All-Star weekend, then the draft, re-signings and free agency. Each season, every team plays every other team once (${L.teams.length-1} games). The top ${L.teams.length>=12?'eight':'four'} make the playoffs, and every round is best-of-3. Pick your franchise.</p>
+  if(!SS||!team(SS.user)){v.innerHTML=`${pgHero('New franchise','Franchise','Mode',`Run a team for as many years as you like: seasons, playoffs, All-Star weekend, then the draft, re-signings and free agency. Each season, every team plays every other team once (${L.teams.length-1} games). The top ${L.teams.length>=12?'eight':'four'} make the playoffs, and every round is best-of-3. Pick your franchise below.`)}
     <div class="teams">${L.teams.map(t=>`<button class="tc" data-pick="${esc(t.id)}"><i style="background:${esc(t.c1)}"></i><span><b>${esc(tname(t))}</b><small>${teamOvr(t)} OVR · star ${esc(ros(t).slice().sort((a,b)=>ovr(b)-ovr(a))[0]?.name||'')}</small></span></button>`).join('')}</div>`;
     $$('[data-pick]').forEach(b=>b.onclick=()=>{newSeason(b.dataset.pick);renderSeason()});return}
   ensureFranchise();if(SS.phase==='off'){renderOffseason(v);return}
@@ -2493,7 +2517,7 @@ function newRandomLeague(){const keep=L.teams.map(t=>({id:t.id,ab:t.ab,city:t.ci
   ensureNineties(nl);nl.v=4;L=nl;LQ=L;L.teams.forEach(orderRoster)}
 function renderRosters(){
   const t=team(rTeam)||L.teams[0];rTeam=t.id;const r=ros(t);
-  $('#v-rosters').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Roster editor</h2><div class="row"><button id="rShuffle">Shuffle players between teams</button><button id="rNew">New random league</button><button id="rReset">Reset league to defaults</button></div></div>
+  $('#v-rosters').innerHTML=`${pgHero('Teams and players','Roster','Editor','Rename teams, design logos, edit ratings and create players. Changes save in this browser.','<button id="rShuffle">Shuffle players</button><button id="rNew">New random league</button><button id="rReset">Reset to defaults</button>')}
   <div class="panel te" style="margin-bottom:14px"><div class="te-prev">${badge(t,96)}</div><div class="te-f"><div class="row" style="align-items:end">
     <label class="field"><span>Team</span><select id="rTeam">${L.teams.map(x=>`<option value="${esc(x.id)}"${x.id===t.id?' selected':''}>${esc(tname(x))}</option>`).join('')}</select></label>
     <label class="field"><span>City</span><input id="tCity" value="${esc(t.city)}" maxlength="20"></label><label class="field"><span>Name</span><input id="tName" value="${esc(t.name)}" maxlength="20"></label>
@@ -2570,8 +2594,9 @@ const ACH={d:store.get('hwl-ach')||{got:{},wins:0,titles:0},
       try{trackFlow(g);const f=g.flow||[];if(f.some(x=>(x[2-t]-x[1+t])>=10))this.unlock('comeback')}catch(e){}}},
   title(){this.d.titles=(this.d.titles||0)+1;this.save();this.unlock('champ');if(this.d.titles>=3)this.unlock('dynasty')}};
 const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg>';
+function pgHero(k,a,b,sub,right=''){return `<div class="pgh"><div><div class="pgh-k">${k}</div><h1>${a}${b?` <span>${b}</span>`:''}</h1>${sub?`<p>${sub}</p>`:''}</div>${right?`<div class="pgh-r">${right}</div>`:''}</div>`}
 function renderTrophies(){const got=ACH_L.filter(a=>ACH.has(a[0])).length;
-  $('#v-trophies').innerHTML=`<div class="tro"><div class="tro-hd"><h2>Trophy case</h2><p>${got} of ${ACH_L.length} unlocked · ${ACH.d.wins||0} wins</p></div><div class="tro-bar"><i style="width:${Math.round(got/ACH_L.length*100)}%"></i></div>
+  $('#v-trophies').innerHTML=`<div class="tro">${pgHero('Achievements','Trophy','Case',`${got} of ${ACH_L.length} unlocked · ${ACH.d.wins||0} career wins`)}<div class="tro-bar"><i style="width:${Math.round(got/ACH_L.length*100)}%"></i></div>
     <div class="tro-g">${ACH_L.map(([k,n,d])=>{const t=ACH.d.got[k];return `<div class="tro-c${t?' got':''}"><span class="ach-ico">${TROPHY}</span><div><b>${esc(n)}</b><p>${esc(d)}</p>${t?`<em>Unlocked ${new Date(t).toLocaleDateString()}</em>`:''}</div></div>`}).join('')}</div></div>`}
 
 /* ================= NAV ================= */
