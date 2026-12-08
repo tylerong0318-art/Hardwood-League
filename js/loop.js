@@ -802,7 +802,7 @@ function draw2D() {
       cx.fillStyle = st > 0.6 ? '#4ade80' : st > 0.35 ? '#fbbf24' : '#f87171';
       cx.fillRect(x - w / 2, y + r + 1.95 * S, w * st, Math.max(2, 0.2 * S));
     }
-    if (e.sm != null) {
+    if (e.sm != null && !g.rp) {
       const bx = x + r + 0.7 * S,
         bh = 5.2 * S,
         by = y - bh * 0.75,

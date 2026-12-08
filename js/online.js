@@ -716,17 +716,23 @@ function renderOnlineLobby() {
   netSet({ nm: NET.nick || 'Player', tn: tname(team(NET.team) || L.teams[0]) });
 }
 /* franchise picker: one card per team with its logo, overall, a contender/rebuild tag, key ratings and best player */
-function fpkCard(t) {
-  const R = Object.fromEntries(teamRates(t)),
+/* the Contender / Playoff hopeful / Rebuild tag, ranked among the league's arena teams */
+function fpkTier(t) {
+  const lg = L.teams.filter(x => !x.park),
     o = teamOvr(t),
-    rank = L.teams.map(teamOvr).filter(x => x > o).length + 1,
-    n = L.teams.length;
+    rank = lg.map(teamOvr).filter(x => x > o).length + 1,
+    n = lg.length;
+  if (t.park) return '';
   const tier =
     rank <= Math.ceil(n / 3)
       ? ['Contender', 'hi']
       : rank > n - Math.ceil(n / 3)
         ? ['Rebuild', 'lo']
         : ['Playoff hopeful', 'mid'];
+  return `<span class="fpk-tag ${tier[1]}">${tier[0]} · #${rank} of ${n}</span>`;
+}
+function fpkCard(t) {
+  const R = Object.fromEntries(teamRates(t));
   const star = ros(t)
       .slice()
       .sort((a, b) => ovr(b) - ovr(a))[0],
@@ -735,8 +741,8 @@ function fpkCard(t) {
   const bar = (k, lbl) =>
     `<span class="fpk-r"><em>${lbl}</em><i><u style="width:${w(R[k])}%"></u></i><b>${R[k]}</b></span>`;
   return `<button class="fpk" data-pick="${esc(t.id)}" style="--c1:${esc(t.c1)};--ac:${esc(ac)}">
-    <span class="fpk-top">${badge(t, 54)}<span class="fpk-nm"><small>${esc(t.city || '')}</small><b>${esc(t.name || tname(t))}</b></span><span class="fpk-ovr"><b>${o}</b><small>OVR</small></span></span>
-    <span class="fpk-tag ${tier[1]}">${tier[0]} · #${rank} of ${n}</span>
+    <span class="fpk-top">${badge(t, 54)}<span class="fpk-nm"><small>${esc(t.city || '')}</small><b>${esc(t.name || tname(t))}</b></span><span class="fpk-ovr"><b>${teamOvr(t)}</b><small>OVR</small></span></span>
+    ${fpkTier(t)}
     <span class="fpk-rs">${bar('Offense', 'OFF')}${bar('Defense', 'DEF')}${bar('Rebounding', 'REB')}</span>
     ${star ? `<span class="fpk-star"><span>★ Best player</span><b>${esc(star.name)}</b><em>${star.pos} · ${ovr(star)}</em></span>` : ''}
     <span class="fpk-go">Choose team <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`;
@@ -753,7 +759,8 @@ function fpkFit() {
   });
 }
 addEventListener('resize', () => {
-  if (view === 'season' && $('.fpk')) fpkFit();
+  /* resize can fire while the page is still loading, before main.js defines view */
+  if (typeof view !== 'undefined' && view === 'season' && $('.fpk')) fpkFit();
 });
 function renderSeason() {
   const v = $('#v-season');

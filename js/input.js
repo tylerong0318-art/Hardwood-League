@@ -13,7 +13,6 @@ const GAMEKEYS = new Set([
   'KeyN',
   'KeyT',
   'KeyM',
-  'KeyC',
   'KeyF',
   'KeyY',
   'KeyH',
@@ -46,14 +45,6 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (inGame && e.code === 'Escape') pause();
   if (e.code === 'KeyN' && G && view === 'game' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) SND.toggle();
-  if (
-    e.code === 'KeyC' &&
-    G &&
-    (view === 'game' || view === 'home') &&
-    view3d &&
-    !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
-  )
-    cycleCam();
   if (e.code === 'KeyV' && G && (view === 'game' || view === 'home') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))
     toggleView();
 });

@@ -1273,7 +1273,7 @@ function setSb(root, teams, score, q, clock, sc, poss, tf, to) {
     const PKS = G && G.park && root.id === 'sb',
       nm = el.querySelector('.nm'),
       n = PKS
-        ? tm.name + ' · first to 21'
+        ? tm.name + ' · first to ' + (G.target || 11)
         : tname(tm) +
           (tf ? ` · ${tf[t]} foul${tf[t] === 1 ? '' : 's'}${tf[t] >= 5 ? ' · bonus' : ''}` : '') +
           (to ? ` · ${to[t]} TO` : '');
@@ -1308,23 +1308,65 @@ function setSb(root, teams, score, q, clock, sc, poss, tf, to) {
     }
   }
 }
+/* game speed: 2x and 4x run the game two or four steps per frame (each step the normal size, so nothing
+   moves differently, it just happens faster). Online games always run at 1x so both screens stay in step. */
+const SPEEDS = [1, 2, 4];
+let gSpeed = SPEEDS.includes(+store.get('hwl-speed')) ? +store.get('hwl-speed') : 1;
+function speedNow() {
+  return G && !G.online && !G.remote && !G.demo ? gSpeed : 1;
+}
+function syncSpdBtns() {
+  const off = !!(G && (G.online || G.remote)),
+    r = document.querySelector(`[name=qspd][value="${gSpeed}"]`);
+  if (r && !r.checked) r.checked = true;
+  $$('[data-spd]').forEach(b => {
+    const t = 'Speed: ' + gSpeed + 'x';
+    if (b.textContent !== t) b.textContent = t;
+    if (b.hidden !== off) b.hidden = off;
+    b.classList.toggle('on', gSpeed > 1);
+  });
+}
+$$('[data-spd]').forEach(
+  b =>
+    (b.onclick = e => {
+      e.stopPropagation();
+      gSpeed = SPEEDS[(SPEEDS.indexOf(gSpeed) + 1) % SPEEDS.length];
+      store.set('hwl-speed', gSpeed);
+      syncSpdBtns();
+      b.blur();
+    })
+);
+$$('[name=qspd]').forEach(
+  r =>
+    (r.onchange = () => {
+      gSpeed = +r.value;
+      store.set('hwl-speed', gSpeed);
+      syncSpdBtns();
+    })
+);
+syncSpdBtns();
 let last = performance.now();
 function loop(now) {
   let dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  playT += dt * speedNow();
   if (G && G.slow > 0) {
-    G.slow -= dt;
+    G.slow -= dt * speedNow();
     dt *= 0.35;
   }
   SND.amb(!!(G && !G.demo && view === 'game' && G.state !== 'pause' && G.state !== 'final'));
   if (G && (view === 'game' || ((view === 'home' || view === 'menu') && G.demo))) {
     try {
-      if (G.rp) rpTick(dt);
-      else if (G.remote) netApply(dt);
-      else {
-        update(dt);
-        rpRec(dt);
-      }
+      syncSpdBtns();
+      if (G.remote) netApply(dt);
+      else
+        for (let i = 0, n = speedNow(), g0 = G; i < n && G === g0; i++) {
+          if (G.rp) rpTick(dt);
+          else {
+            update(dt);
+            rpRec(dt);
+          }
+        }
       lqTick(dt);
       LF = !LF;
       if (G && (!LITE || !LSKIP || LF)) {
@@ -1383,7 +1425,7 @@ function startGame(o) {
   setTimeout(() => {
     if (G && !G.demo && G.park) {
       say(
-        `Welcome to the blacktop! ${G.teams[0].name} and ${G.teams[1].name}, first to 21, win by two. Ones and twos.`,
+        `Welcome to the blacktop! ${G.teams[0].name} and ${G.teams[1].name}, first to ${G.target || 11}, win by two. Ones and twos.`,
         true
       );
       return;
@@ -1413,9 +1455,9 @@ function startGame(o) {
   const k = a => a.map(x => `<kbd>${x}</kbd>`).join('');
   $('#legend').innerHTML =
     hs.length > 1 && !o.online
-      ? `<span><b style="color:var(--p1)">P1</b> ${k(['W', 'A', 'S', 'D'])} move ${k(['Space'])} shoot ${k(['Q'])} pass ${k(['E'])} cross/steal ${k(['F'])} block ${k(['R'])} foul ${k(['T'])} timeout ${k(['L-Shift'])} turbo</span><span><b style="color:var(--p2)">P2</b> ${k(['I', 'J', 'K', 'L'])} move ${k(['O'])} shoot ${k(['U'])} pass ${k(['P'])} cross/steal ${k(['Y'])} block ${k(['B'])} foul ${k(['M'])} timeout ${k([';'])} turbo</span><span>${k(['V'])} 2D/3D · ${k(['C'])} camera · ${k(['Esc'])} pause</span>`
+      ? `<span><b style="color:var(--p1)">P1</b> ${k(['W', 'A', 'S', 'D'])} move ${k(['Space'])} shoot ${k(['Q'])} pass ${k(['E'])} cross/steal ${k(['F'])} block ${k(['R'])} foul ${k(['T'])} timeout ${k(['L-Shift'])} turbo</span><span><b style="color:var(--p2)">P2</b> ${k(['I', 'J', 'K', 'L'])} move ${k(['O'])} shoot ${k(['U'])} pass ${k(['P'])} cross/steal ${k(['Y'])} block ${k(['B'])} foul ${k(['M'])} timeout ${k([';'])} turbo</span><span>${k(['V'])} 2D/3D · ${k(['Esc'])} pause</span>`
       : hs.length
-        ? `<span><b style="color:var(--p1)">P1</b> ${k(['WASD'])}/arrows move · ${k(['Space'])} hold to shoot, release in the green · ${k(['Q'])} pass or switch · ${k(['T'])} timeout · ${k(['Shift'])} turbo · ${k(['V'])} 2D/3D · ${k(['C'])} camera · ${k(['Esc'])} pause</span><span><b>With the ball</b> ${k(['E'])} crossover · ${k(['Z'])} behind the back · ${k(['X'])} spin · ${k(['G'])} step-back · ${k(['F'])} post up (then ${k(['Space'])} hook/fadeaway, ${k(['X'])} drop step, ${k(['F'])} leave) · ${k(['1'])}–${k(['4'])} call a play</span><span><b>On defense</b> ${k(['E'])} steal · ${k(['G'])} hands up (contest) · ${k(['F'])} jump to block · ${k(['R'])} foul on purpose</span><span>Gamepads work too (Y blocks).</span>`
+        ? `<span><b style="color:var(--p1)">P1</b> ${k(['WASD'])}/arrows move · ${k(['Space'])} hold to shoot, release in the green · ${k(['Q'])} pass or switch · ${k(['T'])} timeout · ${k(['Shift'])} turbo · ${k(['V'])} 2D/3D · ${k(['Esc'])} pause</span><span><b>With the ball</b> ${k(['E'])} crossover · ${k(['Z'])} behind the back · ${k(['X'])} spin · ${k(['G'])} step-back · ${k(['F'])} post up (then ${k(['Space'])} hook/fadeaway, ${k(['X'])} drop step, ${k(['F'])} leave) · ${k(['1'])}–${k(['4'])} call a play</span><span><b>On defense</b> ${k(['E'])} steal · ${k(['G'])} hands up (contest) · ${k(['F'])} jump to block · ${k(['R'])} foul on purpose</span><span>Gamepads work too (Y blocks).</span>`
         : `<span>Watching CPU vs CPU. ${k(['Esc'])} to pause or quit.</span>`;
 }
 
