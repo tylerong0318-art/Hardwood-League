@@ -5,10 +5,10 @@
 <title>Hardwood League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=ec6ef95a">
+<link rel="stylesheet" href="css/style.css?v=89bc19ca">
 <!-- Online play and the new-version banner run first, as before. -->
-<script src="js/party.js?v=b7dceb3e"></script>
-<script src="js/update-check.js?v=a2b34eae"></script>
+<script src="js/party.js?v=d4096331"></script>
+<script src="js/update-check.js?v=c65c8a45"></script>
 </head><body>
 <header class="top"><div class="brand"><span class="ballic"></span>Hardwood League</div>
 <nav id="nav"><button data-v="home" data-m="quick">Quick game</button><button data-v="rosters" data-m="quick">Rosters</button><button data-v="season" data-m="season">Franchise</button><button data-v="trophies">Trophies</button><button data-v="help">Controls</button><button data-v="menu">☰ Menu</button></nav></header>
@@ -25,7 +25,7 @@
     <button class="xm-tile" id="mSeason" data-go="season"><i>02</i><span><b id="mSeasonT">FRANCHISE</b><em id="mSeasonH">Run a team for years: draft, trade, sign</em></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="xm-tile" id="mOnline" data-go="online"><i>03</i><span><b>ONLINE</b><em>Queue up against a friend</em></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="xm-tile xm-sm" id="mRost" data-go="rosters"><i>04</i><span><b>ROSTERS</b><em>Players, ratings and trades</em></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="xm-tile xm-sm" id="mHelp" data-go="help"><i>05</i><span><b>CONTROLS</b><em>Keys, gamepad and tips</em></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="xm-tile xm-sm" id="mHelp" data-go="help"><i>05</i><span><b>CONTROLS</b><em>Keys, tips and a tutorial</em></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="xm-tile xm-sm" id="mTro" data-go="trophies"><i>06</i><span><b>TROPHIES</b><em>Your achievements</em></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
    </div>
   </div>
@@ -51,7 +51,8 @@
         <label id="qSimL"><input type="radio" name="qm" value="sim"><span>Sim</span></label></div></div>
       <div class="field" id="qSideF"><span>You play as</span><div class="seg">
         <label><input type="radio" name="qs" value="0" checked><span>Home</span></label><label><input type="radio" name="qs" value="1"><span>Away</span></label></div></div>
-      <div class="field" id="qTodF" hidden><span>Time of day</span><div class="seg"><label><input type="radio" name="qtod" value="day" checked><span>Daytime</span></label><label><input type="radio" name="qtod" value="sunset"><span>Sunset</span></label></div></div>
+      <div class="field" id="qTodF" hidden><span>Time of day</span><div class="seg"><label><input type="radio" name="qtod" value="day" checked><span>Daytime</span></label><label><input type="radio" name="qtod" value="sunset"><span>Sunset</span></label><label><input type="radio" name="qtod" value="night"><span>Night</span></label></div></div>
+      <div class="field" id="qRuleF" hidden><span>After a basket</span><div class="seg"><label><input type="radio" name="qrule" value="winner" checked><span>Winner’s ball</span></label><label><input type="radio" name="qrule" value="loser"><span>Loser’s ball</span></label></div></div>
       <label class="field" id="qLenF"><span>Quarter length</span><select id="qLen"><option value="120">2 min</option><option value="180" selected>3 min</option><option value="240">4 min</option><option value="360">6 min</option></select></label>
       <label class="field"><span>Difficulty</span><select id="qDiff"><option value="0">Rookie</option><option value="1" selected>Pro</option><option value="2">All-Star</option></select></label>
       <label class="field"><span>Auto timeouts</span><select id="qAutoTO"><option value="0">Off: I call them</option><option value="1">On: call them for me</option></select></label>
@@ -79,7 +80,7 @@
 
 <section id="v-trophies" class="view" hidden></section>
 <section id="v-help" class="view" hidden>
-  <div class="pgh"><div><div class="pgh-k">How to play</div><h1>Game <span>Controls</span></h1><p>Keyboard for one or two players, plus gamepad support.</p></div></div>
+  <div class="pgh"><div><div class="pgh-k">How to play</div><h1>Game <span>Controls</span></h1><p>Keyboard for one or two players, gamepad, and touch on phones and tablets.</p></div><button class="pri" id="tutGo">▶ Play the tutorial</button></div>
   <div class="grid">
   <div class="panel help"><h3 style="margin-bottom:8px">1 player (keyboard)</h3><table>
     <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</td></tr>
@@ -103,6 +104,14 @@
     <tr><td>Pass / switch</td><td>X (left button)</td></tr><tr><td>Crossover / steal</td><td>B (right button)</td></tr><tr><td>Jump to block</td><td>Y (top button)</td></tr><tr><td>Timeout</td><td>Back / Select</td></tr><tr><td>Foul on purpose</td><td>Click either stick (L3 / R3)</td></tr>
     <tr><td>Turbo</td><td>Any bumper or trigger</td></tr><tr><td>Pause</td><td>Start</td></tr></table>
     <p class="note">Pad 1 is Player 1 and pad 2 is Player 2. Press any button on the pad once so the browser picks it up. The keyboard keeps working alongside it.</p></div>
+  <div class="panel help"><h3 style="margin-bottom:8px">Touch (phones and tablets)</h3><table>
+    <tr><td>Move</td><td>Drag anywhere on the left half of the court</td></tr>
+    <tr><td>Shoot / jump</td><td>Big orange button: hold, then let go at the top of the meter</td></tr>
+    <tr><td>Pass / switch</td><td>Pass button (aim with the joystick)</td></tr>
+    <tr><td>Crossover / steal</td><td>Crossover button (it says Steal on defense)</td></tr>
+    <tr><td>Turbo</td><td>Hold Turbo while moving</td></tr>
+    <tr><td>Pause</td><td>❚❚ in the bottom-left corner</td></tr></table>
+    <p class="note">The buttons show up on their own on touch screens. Turn the phone sideways for the biggest court.</p></div>
   <div class="panel help"><h3 style="margin-bottom:8px">How to play well</h3><table>
     <tr><td>Shot meter</td><td>Hold shoot and let go in the green band. Hit the bright strip in the middle for a PERFECT release, which always goes in and can't be blocked. The strip is wider for better shooters (3-point rating on threes, mid-range rating otherwise) and narrower the farther out you shoot; snipers keep their range longer. The strip is wider for better shooters and shrinks the farther out you shoot, especially past the three-point line (snipers keep their range). A late release bricks.</td></tr>
     <tr><td>Driving</td><td>Attack the rim: ball handlers get a burst heading to the hoop and can bump through defenders. Press shoot inside the paint to finish with a layup, or a dunk for strong, athletic players.</td></tr>
@@ -132,22 +141,27 @@
 <div class="toast" id="toast" hidden></div>
 
 <!-- The game. Order matters: each file can use what the files above it define. -->
-<script src="js/util.js?v=71a51397"></script>
-<script src="js/league.js?v=a47d9085"></script>
-<script src="js/sim.js?v=3f08ede6"></script>
-<script src="js/court.js?v=ac26d93c"></script>
-<script src="js/engine.js?v=3d0a498c"></script>
-<script src="js/feel.js?v=e24ba7a1"></script>
-<script src="js/input.js?v=d3fe7ecc"></script>
-<script src="js/loop.js?v=19334b38"></script>
-<script src="js/render3d.js?v=f6ba1ea3"></script>
-<script src="js/park.js?v=406c1d24"></script>
-<script src="js/boxscore.js?v=08e33fd7"></script>
-<script src="js/quick.js?v=2f95681e"></script>
-<script src="js/franchise.js?v=6c7c1ebc"></script>
-<script src="js/allstar.js?v=62003e2d"></script>
-<script src="js/online.js?v=72b28799"></script>
-<script src="js/rosters.js?v=3e3a53b5"></script>
-<script src="js/achievements.js?v=ae14b92f"></script>
-<script src="js/main.js?v=e0d864ed"></script>
+<script src="js/util.js?v=234abd7b"></script>
+<script src="js/league.js?v=1b7bd226"></script>
+<script src="js/sim.js?v=9e181d0c"></script>
+<script src="js/court.js?v=b32cc6a7"></script>
+<script src="js/engine.js?v=dac761d6"></script>
+<script src="js/feel.js?v=d26a9fc1"></script>
+<script src="js/input.js?v=c8458072"></script>
+<script src="js/loop.js?v=cd2ac6b2"></script>
+<script src="js/render3d.js?v=e653e57c"></script>
+<script src="js/park.js?v=18a4f0a7"></script>
+<script src="js/boxscore.js?v=2904867c"></script>
+<script src="js/quick.js?v=0f1e245e"></script>
+<script src="js/franchise.js?v=f9b39b93"></script>
+<script src="js/allstar.js?v=37cfd6c1"></script>
+<script src="js/online.js?v=1ef64d3a"></script>
+<script src="js/rosters.js?v=a3348571"></script>
+<script src="js/achievements.js?v=538bf559"></script>
+<script src="js/tutorial.js?v=9a329da8"></script>
+<script src="js/touch.js?v=28c92f16"></script>
+<script src="js/replay.js?v=94ecad97"></script>
+<script src="js/records.js?v=9471720e"></script>
+<script src="js/saves.js?v=18a02042"></script>
+<script src="js/main.js?v=b27f1b98"></script>
 </body></html>

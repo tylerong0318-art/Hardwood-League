@@ -361,3 +361,38 @@ select,input{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);bo
 .fpk:hover .fpk-go,.fpk:focus-visible .fpk-go{background:var(--acc);border-color:var(--acc);color:#1a0d05}
 .fpk:hover .fpk-go svg{transform:translateX(3px)}
 @media (prefers-reduced-motion:reduce){.fpk,.fpk-go,.fpk-go svg{transition:none}.fpk:hover{transform:none}}
+/* franchise save file panel */
+.save-io{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding:16px 18px}.save-io h3{margin:0 0 4px}.save-io p{margin:0}.save-io .row{display:flex;gap:10px;flex-wrap:wrap}
+.btnlike{display:inline-flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 14px;min-height:40px;cursor:pointer}.btnlike:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}.btnlike:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+/* franchise records tab: leaders across the top, records and career stats side by side */
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.recs>.lead{grid-column:1/-1}
+.recs>.lead>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.recs table{width:100%}.recs td.note{white-space:nowrap}
+.save-io h3{font-family:Oswald,system-ui,sans-serif;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+/* touch controls: floating joystick on the left half of the court, buttons bottom right */
+#touch{position:absolute;inset:0;z-index:6;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#touch .tc-zone{position:absolute;left:0;top:18%;bottom:0;width:50%;pointer-events:auto;touch-action:none}
+#touch .tc-stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(10,12,18,.35);border:2px solid rgba(255,255,255,.35);pointer-events:none}
+#touch .tc-stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#touch .tc-btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,auto);gap:12px;align-items:end;pointer-events:auto;touch-action:none}
+#touch .tc-b{width:66px;height:66px;min-height:0;padding:0;border-radius:50%;background:rgba(10,12,18,.5);border:2px solid rgba(255,255,255,.45);color:#fff;font:600 12px/1.1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.03em;touch-action:none}
+#touch .tc-b.big{width:84px;height:84px;background:rgba(234,88,12,.7);border-color:#fdba74;font-size:14px}
+#touch .tc-b.on{transform:scale(.92);background:rgba(255,255,255,.35)}#touch .tc-b.big.on{background:#ea580c}
+#touch .tc-pause{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:rgba(10,12,18,.55);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:13px;pointer-events:auto}
+@media (pointer:coarse){#legend{display:none}}
+/* touch play: drop the header and tighten the scoreboard so the whole court fits on a phone screen */
+body.tplay header.top{display:none}body.tplay main{padding:4px max(env(safe-area-inset-left),6px) 0}
+body.tplay #v-game .sb{margin-bottom:4px;transform-origin:top center}body.tplay #v-game .legend{display:none}
+body.tplay #gameCourt{display:flex;justify-content:center;background:#07080a}
+@media (max-height:500px){body.tplay #v-game .sb{font-size:12px}body.tplay #v-game .sb .pts{font-size:26px}body.tplay #v-game .sb .nm{display:none}}
+/* tutorial prompt: pinned to the bottom of the screen (top on phones, where the touch buttons are).
+   Solid and high-contrast so it reads over the court, but only two lines tall. */
+.tut{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:min(560px,calc(100% - 20px));background:#0b0c10;border:2px solid var(--acc);border-radius:12px;padding:10px 16px 12px;box-shadow:0 8px 28px rgba(0,0,0,.6);font-size:16px}
+.tut-top{display:flex;align-items:center;gap:12px}.tut-k{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#ffb27a;font-weight:800;white-space:nowrap}
+.tut p{margin:5px 0 0;color:#fff;line-height:1.45;font-weight:500}.tut h3{margin:2px 0 4px;font-family:Oswald,system-ui,sans-serif;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:20px;color:#fff}
+.tut kbd{display:inline-block;min-width:24px;padding:1px 7px;margin:0 2px;border:1px solid #fff;border-bottom-width:3px;border-radius:5px;background:#2a2d36;color:#fff;font:700 14px/1.4 Inter,sans-serif;text-align:center}
+.tut b{color:#ffb27a}
+.tut-dots{display:flex;gap:4px;margin-left:auto}.tut-dots i{width:16px;height:5px;border-radius:3px;background:rgba(255,255,255,.25)}.tut-dots i.d{background:#4ade80}.tut-dots i.on{background:var(--acc)}
+.tut-skip{min-height:0;padding:3px 8px;font-size:12px;background:none!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:6px;color:#c9cdd6}.tut .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tut.pop{animation:tutPop .45s ease-out}@keyframes tutPop{0%{transform:translateX(-50%) scale(.94);box-shadow:0 0 0 6px rgba(234,88,12,.55)}100%{transform:translateX(-50%) scale(1);box-shadow:0 8px 28px rgba(0,0,0,.6)}}
+@media (prefers-reduced-motion:reduce){.tut.pop{animation:none}}
+body.tplay .tut{bottom:auto;top:6px;width:min(420px,calc(100% - 200px));font-size:14px;padding:7px 12px 9px}body.tplay .tut-k{font-size:13px}

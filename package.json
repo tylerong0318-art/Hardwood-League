@@ -1,0 +1,17 @@
+{
+  "name": "hardwood-league",
+  "private": true,
+  "type": "module",
+  "description": "Browser basketball game. The site itself needs no build or install; this file is only for the dev tools below.",
+  "scripts": {
+    "start": "node tests/serve.mjs",
+    "test": "node tests/run.mjs",
+    "stamp": "node tools/stamp.mjs",
+    "format": "prettier --write \"js/**/*.js\" \"tools/**/*.mjs\" \"tests/**/*.mjs\""
+  },
+  "devDependencies": {
+    "acorn": "^8.12.0",
+    "prettier": "^3.10.2",
+    "puppeteer-core": "^23.11.1"
+  }
+}
