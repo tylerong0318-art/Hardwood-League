@@ -86,21 +86,26 @@ export default [
     },
   },
   {
-    name: '3v3: games reach 21; winner’s ball and loser’s ball settings both work',
+    name: '3v3: games go to 11 or 12 (win by two); winner’s ball and loser’s ball settings both work',
     async fn({ browser, url }) {
       const p = await open(browser, url);
       const games = [];
       for (let i = 0; i < 2; i++) {
-        await startCpuGame(p, '3', { rule: 'winner' });
-        games.push(await p.evaluate(PLAY_OUT));
+        await startCpuGame(p, '3', { rule: 'winner', to: i ? '12' : '11' });
+        const tg = await p.evaluate(() => G.target);
+        games.push({ ...(await p.evaluate(PLAY_OUT)), tg, want: i ? 12 : 11 });
       }
-      await startCpuGame(p, '3', { rule: 'loser', tod: 'night' });
+      await startCpuGame(p, '3', { rule: 'loser', tod: 'night', to: '11' });
       const lg = await p.evaluate(PLAY_OUT);
       const tod = await p.evaluate(() => G.tod);
       await p.close();
       assert(!p.errors.length, p.errors.join('\n'));
       for (const g of games) {
-        assert(g.final && Math.max(...g.score) >= 21, 'did not reach 21: ' + g.score);
+        const [hi, lo] = [Math.max(...g.score), Math.min(...g.score)];
+        assert(g.tg === g.want, `game set to ${g.tg}, wanted ${g.want}`);
+        assert(g.final && hi >= g.want && hi - lo >= 2, `did not end at ${g.want}, win by two: ` + g.score);
+        /* a two at one short of the target ends it one past; only a win-by-two fight goes further */
+        assert(hi <= g.want + 1 || hi - lo <= 3, `kept going past ${g.want}: ` + g.score);
         assert(g.sameAfterMake > 0 && g.otherAfterMake === 0, "not winner's ball: " + JSON.stringify(g));
       }
       assert(lg.final && lg.otherAfterMake > 0 && lg.sameAfterMake === 0, "not loser's ball: " + JSON.stringify(lg));
@@ -365,6 +370,93 @@ export default [
     },
   },
   {
+    name: 'highlights: no end-of-game celebration or shot feedback leaks in, arrow keys move between clips',
+    async fn({ browser, url }) {
+      const p = await open(browser, url);
+      await startCpuGame(p, '5');
+      const r = await p.evaluate(() => {
+        const g0 = G;
+        for (let i = 0; i < 150000 && G === g0 && G.state !== 'final'; i++) {
+          if (G.state === 'break') G.cont();
+          update(1 / 30);
+          rpRec(1 / 30);
+        }
+        const hl = G.rp0.hl;
+        G.sfb = { t: 0, life: 99, x: 0, y: 0, h: 0 };
+        const fin = G.score[0] + G.score[1],
+          finQ = G.q;
+        let sbOld = false;
+        rpPlay([hl[0]], () => {});
+        let leak = 0,
+          fb = 0,
+          st = '';
+        while (G.rp) {
+          rpTick(1 / 30);
+          if (!G.rp) break;
+          if (G.score[0] + G.score[1] < fin || G.q < finQ) sbOld = true;
+          st = st || G.state;
+          if (G.P.some(e => e.cel && e.cel.until - nowS() > 60)) leak++;
+          if (G.sfb) fb++;
+        }
+        const restored =
+          G.state === 'final' && G.P.some(e => e.cel && e.cel.until - nowS() > 60) && G.score[0] + G.score[1] === fin;
+        rpPlay(hl, () => {});
+        const key = c => dispatchEvent(new KeyboardEvent('keydown', { code: c }));
+        key('ArrowRight');
+        key('ArrowRight');
+        key('ArrowLeft');
+        const ci = G.rp.ci;
+        key('Escape');
+        return { n: hl.length, leak, fb, st, restored, ci, stopped: !G.rp, sbOld };
+      });
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(r.n >= 3, 'not enough highlights to test: ' + r.n);
+      assert(!r.leak && !r.fb && r.st === 'play', 'live game leaked into the replay: ' + JSON.stringify(r));
+      assert(r.restored, 'final screen not restored after the replay');
+      assert(r.sbOld, 'scoreboard showed the final score during an early highlight');
+      assert(r.ci === 1 && r.stopped, 'arrow keys did not move between clips: ' + JSON.stringify(r));
+    },
+  },
+  {
+    name: 'game speed: the Speed button runs the game at 1x, 2x and 4x',
+    async fn({ browser, url }) {
+      const p = await open(browser, url);
+      await startCpuGame(p, '5');
+      const rate = async () => {
+        const t0 = await p.evaluate(() => [G.time, performance.now(), nowS()]);
+        await wait(1500);
+        const t1 = await p.evaluate(() => [G.time, performance.now(), nowS()]);
+        const real = (t1[1] - t0[1]) / 1000;
+        cel.push((t1[2] - t0[2]) / real);
+        return (t1[0] - t0[0]) / real;
+      };
+      /* how fast celebrations and cheers run, per real second */
+      const cel = [];
+      const label = () => p.evaluate(() => document.querySelector('[data-spd]').textContent);
+      await p.evaluate(() => {
+        store.set('hwl-speed', 1);
+        gSpeed = 1;
+        G.intro = 0;
+      });
+      const r1 = await rate();
+      await p.evaluate(() => document.querySelector('[data-spd]').click());
+      const l2 = await label();
+      const r2 = await rate();
+      await p.evaluate(() => document.querySelector('[data-spd]').click());
+      const l4 = await label();
+      const r4 = await rate();
+      await p.evaluate(() => document.querySelector('[data-spd]').click());
+      const l1 = await label();
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(l2 === 'Speed: 2x' && l4 === 'Speed: 4x' && l1 === 'Speed: 1x', 'button labels: ' + [l2, l4, l1]);
+      assert(r2 / r1 > 1.6 && r2 / r1 < 2.4, `2x ran at ${(r2 / r1).toFixed(2)}x`);
+      assert(r4 / r1 > 3.2 && r4 / r1 < 4.8, `4x ran at ${(r4 / r1).toFixed(2)}x`);
+      assert(cel[2] / cel[0] > 3.2, 'celebrations did not speed up: ' + cel.map(x => x.toFixed(2)));
+    },
+  },
+  {
     name: 'touch controls: show on a phone, joystick moves player 1, shoot button shoots; hidden on desktop',
     async fn({ browser, url }) {
       const desk = await open(browser, url);
@@ -455,7 +547,7 @@ export default [
     },
   },
   {
-    name: 'tutorial: all eight steps can be completed with the keyboard',
+    name: 'tutorial: every step can be completed with the keyboard, and info cards freeze the game',
     async fn({ browser, url }) {
       const p = await open(browser, url);
       await p.evaluate(() => {
@@ -473,13 +565,19 @@ export default [
           keys[k] = false;
           run(2);
         };
+        const enter = () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' }));
         const seen = [],
-          step = () => (G.tut.done ? 'done' : TUT_STEPS[G.tut.i].k);
+          step = () => (G.tut.done ? 'done' : tutStep(G.tut).k);
         const card = () => document.querySelector('#tutCard h3').textContent;
         const until = (k, act, max = 200) => {
           for (let i = 0; i < max && step() === k; i++) act();
           seen.push(k + ':' + (step() !== k));
         };
+        const me = () => G.P.find(e => e.human === 'p1');
+        const t0 = G.time;
+        run(20);
+        const frozen = G.time === t0 && step() === 'intro';
+        until('intro', enter, 3);
         until('move', () => {
           keys.KeyD = true;
           run(10);
@@ -495,38 +593,130 @@ export default [
         });
         keys.ShiftLeft = keys.KeyW = false;
         until('cross', () => tap('KeyE'));
+        until('moves', () => {
+          tap('KeyX');
+          run(20);
+        });
         until('pass', () => tap('KeyQ'));
+        const place = d => {
+          const e = G.ball.holder,
+            h = atk(0);
+          if (e && e.t === 0) {
+            e.x = h.x + (h.x < 47 ? d : -d);
+            e.y = 25;
+            e.vx = e.vy = 0;
+          }
+        };
+        until(
+          'layup',
+          () => {
+            place(3);
+            tap('Space');
+            run(40);
+          },
+          30
+        );
         until(
           'shoot',
           () => {
+            place(18);
             keys.Space = true;
             run(12);
             keys.Space = false;
-            run(30);
+            run(40);
           },
-          60
+          30
         );
+        until('dintro', enter, 3);
         until('switch', () => tap('KeyQ'));
         until('steal', () => {
-          const me = G.P.find(e => e.human === 'p1'),
+          const m = me(),
             h = G.ball.holder;
-          if (me && h) {
-            me.x = h.x + 1.5;
-            me.y = h.y;
-            me.stealCd = 0;
+          if (m && h) {
+            m.x = h.x + 1.5;
+            m.y = h.y;
+            m.stealCd = 0;
           }
           tap('KeyE');
           run(20);
         });
-        until('jump', () => {
-          tap('Space');
-          run(30);
+        until('contest', () => {
+          tap('KeyG');
+          run(10);
         });
-        return { seen, done: G.tut && G.tut.done, card: card() };
+        let early = '';
+        until(
+          'jump',
+          () => {
+            const h = G.ball.holder;
+            if (h && h.t === 1 && h.sm == null) {
+              if (!early) {
+                tap('KeyF');
+                early = G.tut.hint || 'none';
+              }
+              run(1);
+              return;
+            }
+            /* he is rising for the shot: stand in front of him, toward the basket, and jump */
+            const m = me(),
+              bk = atk(1);
+            if (m && h && h.sm != null) {
+              const d = Math.hypot(bk.x - h.x, bk.y - h.y) || 1;
+              m.x = h.x + ((bk.x - h.x) / d) * 1.5;
+              m.y = h.y + ((bk.y - h.y) / d) * 1.5;
+              m.vx = m.vy = 0;
+              m.jumpCd = 0;
+            }
+            tap('KeyF');
+            run(30);
+          },
+          2000
+        );
+        return { seen, frozen, early, done: G.tut && G.tut.done, card: card() };
       });
       await p.close();
       assert(!p.errors.length, p.errors.join('\n'));
       assert(r.done && /ready/i.test(r.card), 'tutorial not finished: ' + JSON.stringify(r));
+      assert(r.frozen, 'the welcome card did not freeze the game');
+      assert(/early/i.test(r.early), 'no hint for jumping too early: ' + r.early);
+    },
+  },
+  {
+    name: 'throw-ins never stall; coaches keep a player on fire in and pull a cold one early',
+    async fn({ browser, url }) {
+      const p = await open(browser, url);
+      await startCpuGame(p, '5');
+      const r = await p.evaluate(() => {
+        G.ctrl = ['p1', 'cpu'];
+        for (let i = 0; i < 300; i++) {
+          if (G.state === 'break') G.cont();
+          update(1 / 30);
+        }
+        inbound(0, { x: 40, y: 0 }, { sc: 12, now: true });
+        let t = 0;
+        while (G.inb && t < 6) {
+          update(1 / 30);
+          t += 1 / 30;
+        }
+        G.auto[0] = true;
+        const court = G.P.filter(e => e.t === 0),
+          hot = court[0].pl,
+          cold = court[1].pl;
+        G.stam[hot.id] = 0.2;
+        G.streak[hot.id] = 3;
+        G.stam[cold.id] = 0.8;
+        G.cold = G.cold || {};
+        G.cold[cold.id] = 3;
+        G.q = 2;
+        autoSub(0);
+        const on = G.P.filter(e => e.t === 0).map(e => e.pl.id);
+        return { wait: t, hotStays: on.includes(hot.id), coldOut: !on.includes(cold.id) };
+      });
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(r.wait < 2, 'a human throw-in waited ' + r.wait.toFixed(1) + 's with no input');
+      assert(r.hotStays, 'a tired player on fire was subbed out');
+      assert(r.coldOut, 'a cold player was left in');
     },
   },
   {

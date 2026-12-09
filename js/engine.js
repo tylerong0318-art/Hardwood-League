@@ -198,7 +198,7 @@ function color(text, delay = 1600) {
     if (G !== g || g.state === 'final') return;
     g.ticker = { text, t: 0, hot: false, who: 1 };
     VOICE.speak(text, 1, false);
-  }, delay);
+  }, gameMs(delay));
 }
 function say(text, hot) {
   const g = G;
@@ -287,12 +287,14 @@ function lateMode() {
   if (d <= Math.max(5, Math.round(10 * f))) return 'close';
   return '';
 }
+const isHot = p => ((G && G.streak && G.streak[p.id]) || 0) >= 3;
 function autoSub(t) {
   const g = G;
   if (g.park) return;
   if (!g.auto[t]) return;
-  const court = g.P.filter(e => e.t === t),
-    on = new Set(court.map(e => e.pl.id)),
+  /* a coach never pulls a player who is on fire */
+  const on = new Set(g.P.filter(e => e.t === t).map(e => e.pl.id)),
+    court = g.P.filter(e => e.t === t && !isHot(e.pl)),
     all = ros(g.teams[t]),
     starters = all.slice(0, 5).map(p => p.id);
   let bench = all.filter(p => !on.has(p.id) && !(g.fo && g.fo[p.id]));
@@ -317,7 +319,7 @@ function autoSub(t) {
     return;
   }
   if (lm === 'close') {
-    const val = p => ovr(p) * Math.min(1, 0.55 + 0.45 * (g.stam[p.id] ?? 1));
+    const val = p => ovr(p) * Math.min(1, 0.55 + 0.45 * (g.stam[p.id] ?? 1)) * (isCold(p) ? 0.9 : 1);
     let n = 0;
     for (const e of court.slice().sort((a, b) => val(a.pl) - val(b.pl))) {
       const cand = bench
@@ -343,8 +345,10 @@ function autoSub(t) {
       bs = -1;
     for (const p of bench) {
       const ps = g.stam[p.id] ?? 1;
-      if (ps < s + 0.2) continue;
-      const tired = s < 0.55,
+      /* a cold shooter gets pulled well before he is tired */
+      const cold = isCold(e.pl);
+      if (ps < (cold ? Math.min(s + 0.2, 0.6) : s + 0.2)) continue;
+      const tired = s < (cold ? 0.9 : 0.55),
         starterBack = starters.includes(p.id) && !starters.includes(e.pl.id) && ps > 0.85 && s < 0.95;
       if (!tired && !starterBack) continue;
       const sc = posFit(p, e.pl) * 60 + ovr(p) * ps + (starterBack ? 30 : 0);
@@ -1042,7 +1046,7 @@ function inbound(t, spot, o = {}) {
   g.inb = { t, e: inb, x: ix, y: iy, timer: 0, auto: !!o.auto, run: !!o.runClock && g.clock > 60 };
   g.crossed = atR(t) ? ix > 47.5 : ix < 46.5;
   g.bcT = 0;
-  if (g.ctrl[t] !== 'cpu' && !o.auto) g.banner = { t: 'Throw-in', s: 'Press pass to inbound the ball (5 seconds)' };
+  if (g.ctrl[t] !== 'cpu' && !o.auto) g.banner = { t: 'Throw-in', s: 'Press pass to pick who gets it' };
   else g.banner = null;
 }
 function qendCoast(dt) {
@@ -1144,7 +1148,12 @@ function qendCoast(dt) {
   }
   moveAll(dt, false);
 }
-const nowS = () => performance.now() / 1000;
+/* the clock celebrations and cheers run on: it follows real time at 1x and runs faster at 2x and 4x game speed
+   (advanced by the main loop in park.js) */
+let playT = performance.now() / 1000;
+const nowS = () => playT;
+/* a real-time delay (ms) for something that happens in the game, shortened at 2x and 4x speed */
+const gameMs = ms => ms / (typeof speedNow === 'function' ? speedNow() : 1);
 function celebrate(e, k, dur, teamCheer = 0.45) {
   if (!e || !e.pl) return;
   e.cel = { k, until: nowS() + dur, s: nowS() };
@@ -1940,7 +1949,7 @@ function resolveShot() {
     if (nowLead !== 0 && wasLead === -nowLead && !bb)
       setTimeout(
         () => say(`${g.teams[t].name} take the lead, ${Math.max(...g.score)}-${Math.min(...g.score)}!`, true),
-        1400
+        gameMs(1400)
       );
     trackRun(t, s.pts);
     bx.pts += s.pts;
@@ -2477,7 +2486,7 @@ function blockShot(o) {
   if (Math.random() < 0.6)
     setTimeout(() => {
       if (G === g) celebrate(o, 'wag', 1.3, 0.45);
-    }, 350);
+    }, gameMs(350));
   if (Math.random() < ((0.015 * SLD.inj) / 50) * fatK(s.e)) injure(s.e, 'block');
   b.lastT = o.t;
   g.box[o.pl.id].blk++;
@@ -2852,7 +2861,8 @@ function trySteal(e) {
       clamp(0.14 + (e.pl.def - h.pl.hnd) * 0.006 + (hasB(e.pl, 'Lockdown') ? 0.12 : 0), 0.04, 0.45) *
       diffK(e.t, [0.6, 1, 1.25]) *
       (hasB(h.pl, 'Handles') ? 0.45 : 1),
-    r = Math.random();
+    /* tutorial: a reach from close enough always works */
+    r = g.tutSteal && e.human ? 0 : Math.random();
   if (r < ch) {
     e.stoleAt = g.time;
     if (G.bcheer || true) {
@@ -4034,7 +4044,8 @@ function handleHuman(t, dt) {
   } else g.turbo[t] = Math.min(1, g.turbo[t] + dt * 0.17);
   if (g.inb && g.inb.e === e) {
     e.dx = e.dy = 0;
-    if (b.state === 'held' && b.holder === e && (I.passDown || (g.inb.auto && g.inb.timer > 0.8))) {
+    /* a human throw-in goes in by itself after a moment, so play never stands still waiting for a button */
+    if (b.state === 'held' && b.holder === e && (I.passDown || g.inb.timer > (g.inb.auto ? 0.8 : 1.2))) {
       const tm = passTargetDir(e, I.mx, I.my);
       if (tm) passBall(e, tm);
     }
@@ -4292,12 +4303,14 @@ function updateBall(dt) {
     }
     if (k < 0.5)
       for (const o of g.P) {
+        /* tutorial: a well-timed jump close to the shooter always blocks */
+        const tb = g.tutBlock && o.human;
         if (
-          b.shot.perfect ||
+          (b.shot.perfect && !tb) ||
           o.t === g.shotTeam ||
           o.jump <= 0 ||
           b.tried.has(o) ||
-          Math.hypot(o.x - b.x, o.y - b.y) > (hasB(o.pl, 'Rim protector') ? 4.6 : 3.4)
+          Math.hypot(o.x - b.x, o.y - b.y) > (tb ? 4.2 : hasB(o.pl, 'Rim protector') ? 4.6 : 3.4)
         )
           continue;
         b.tried.add(o);
@@ -4306,7 +4319,7 @@ function updateBall(dt) {
           (b.shot.kind === 'DUNK' ? 0.45 : 1);
         bc *= o.human ? 1.55 : diffK(o.t, [0.35, 0.6, 0.8]);
         if (hasB(o.pl, 'Rim protector')) bc = Math.min(0.85, bc * 1.5);
-        if (!b.shot.foul && Math.random() < bc) {
+        if (tb || (!b.shot.foul && Math.random() < bc)) {
           blockShot(o);
           return;
         }

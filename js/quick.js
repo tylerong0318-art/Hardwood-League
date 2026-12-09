@@ -51,8 +51,8 @@ function qpSide(i) {
     side = +document.querySelector('[name=qs]:checked').value;
   const ctl = m === '2p' ? (i ? 'p2' : 'p1') : m === '1p' ? (side === i ? 'p1' : 'cpu') : 'cpu',
     ctlT = { p1: 'P1', p2: 'P2', cpu: 'CPU' }[ctl];
-  return `<div class="qp-tc" style="--c1:${esc(t.c1)};--c2:${esc(t.c2)}"><span class="qp-ctl ${ctl}">${ctlT}</span>
-    ${badge(t, 64)}<div class="qp-tm"><span class="qp-side-l">${i ? 'Away' : 'Home'}</span><b>${esc(t.name)}</b><small>${esc(t.city)}</small></div>
+  return `<div class="qp-tc" style="--c1:${esc(t.c1)};--c2:${esc(t.c2)};--ac:${esc(lum(t.c1) < 0.2 ? t.c2 : t.c1)}"><span class="qp-ctl ${ctl}">${ctlT}</span>
+    ${badge(t, 64)}<div class="qp-tm"><span class="qp-side-l">${i ? 'Away' : 'Home'} · ${esc(t.city)}</span><b>${esc(t.name)}</b>${fpkTier(t)}</div>
     <div class="qp-ovr"><em>${teamOvr(t)}</em><span>OVR</span></div>
     <div class="qp-nav"><button class="qp-arr" data-qt="${i}" data-d="-1" aria-label="Previous ${i ? 'away' : 'home'} team">‹</button><button class="qp-arr" data-qt="${i}" data-d="1" aria-label="Next ${i ? 'away' : 'home'} team">›</button></div></div>
   <div class="qp-five">${r
@@ -80,7 +80,8 @@ function qpFit() {
   q.style.zoom = z.toFixed(3);
 }
 addEventListener('resize', () => {
-  if (view === 'home') qpFit();
+  /* resize can fire while the page is still loading, before main.js defines view */
+  if (typeof view !== 'undefined' && view === 'home') qpFit();
 });
 let QF = store.get('hwl-qpf') === '3' ? '3' : '5',
   QS = store.get('hwl-park') || null;
@@ -115,6 +116,7 @@ function qsFix() {
       tod: 'day',
     };
   }
+  if (QS.to !== 11 && QS.to !== 12) QS.to = 11;
   for (const sq of QS.s)
     while (sq.length < 3) {
       const p = pool.find(p => !used.has(p.id) && !QS.s.flat().includes(p.id));
@@ -153,7 +155,7 @@ function squadSide(i) {
       .filter(p => L.teams.some(t => !t.park && t.roster.includes(p.id)))
       .sort((a, b) => ovr(b) - ovr(a)),
     tOf = p => L.teams.find(t => !t.park && t.roster.includes(p.id));
-  return `<div class="qp-sq"><div class="qp-tc" style="--c1:${esc(T.c1)};--c2:${esc(T.c2)}"><span class="qp-ctl ${ctl}">${ctlT}</span>${badge(T, 64)}<div class="qp-tm"><span class="qp-side-l">${i ? 'Away' : 'Home'} squad</span><b>${esc(T.name)}</b><small>Pick any three players</small></div><div class="qp-ovr"><em>${teamOvr(T)}</em><span>OVR</span></div><div></div></div>
+  return `<div class="qp-sq"><div class="qp-tc" style="--c1:${esc(T.c1)};--c2:${esc(T.c2)};--ac:${esc(lum(T.c1) < 0.2 ? T.c2 : T.c1)}"><span class="qp-ctl ${ctl}">${ctlT}</span>${badge(T, 64)}<div class="qp-tm"><span class="qp-side-l">${i ? 'Away' : 'Home'} squad</span><b>${esc(T.name)}</b><small>Pick any three players</small></div><div class="qp-ovr"><em>${teamOvr(T)}</em><span>OVR</span></div><div></div></div>
   <div class="qp-five">${QS.s[i]
     .map((id, k) => {
       const p = L.players[id];
@@ -185,10 +187,11 @@ function renderMatch() {
     b.setAttribute('aria-checked', on);
   });
   $('#qpSub').textContent = PK
-    ? 'Half court on the blacktop. First to 21, win by two, ones and twos.'
+    ? `Half court on the blacktop. First to ${QS ? QS.to : 11}, win by two, ones and twos.`
     : 'Pick any two teams, choose your uniforms and tip off.';
   $('#qTodF').hidden = !PK;
   $('#qRuleF').hidden = !PK;
+  $('#qToF').hidden = !PK;
   $('#qLenF').hidden = PK;
   $('#qAutoTO').closest('.field').hidden = PK;
   $('#qSimL').hidden = PK;
@@ -197,6 +200,7 @@ function renderMatch() {
   if (PK) {
     document.querySelector(`[name=qtod][value="${QS.tod}"]`).checked = true;
     document.querySelector(`[name=qrule][value="${QS.rule}"]`).checked = true;
+    document.querySelector(`[name=qto][value="${QS.to}"]`).checked = true;
   }
   $('#qpH').innerHTML = PK ? squadSide(0) : qpSide(0);
   $('#qpA').innerHTML = PK ? squadSide(1) : qpSide(1);
@@ -276,6 +280,16 @@ $$('[name=qtod]').forEach(
       }
     })
 );
+$$('[name=qto]').forEach(
+  r =>
+    (r.onchange = () => {
+      if (QS) {
+        QS.to = +r.value;
+        store.set('hwl-park', QS);
+        renderMatch();
+      }
+    })
+);
 $$('[name=qrule]').forEach(
   r =>
     (r.onchange = () => {
@@ -321,7 +335,7 @@ $('#qGo').onclick = () => {
       onEnd: done,
       onQuit: done,
     });
-    G.target = 21;
+    G.target = QS.to || 11;
     return;
   }
   const h = team($('#qHome').value),

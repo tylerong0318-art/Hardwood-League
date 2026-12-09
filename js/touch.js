@@ -128,4 +128,6 @@ addEventListener(
   },
   { passive: true, once: true }
 );
-requestAnimationFrame(touchFrame);
+/* start once every script has loaded: the frame reads globals (view, G) from later files */
+if (document.readyState === 'complete') requestAnimationFrame(touchFrame);
+else addEventListener('load', () => requestAnimationFrame(touchFrame), { once: true });

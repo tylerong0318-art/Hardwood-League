@@ -855,7 +855,7 @@ function draw3D() {
         cx.fill();
       }
     }
-    if (e.sm != null) {
+    if (e.sm != null && !g.rp) {
       const mid = P(e.x, e.y, H * 0.6),
         bh = clamp(5 * mid.s, 40, 90),
         bw = clamp(0.9 * mid.s, 8, 14),

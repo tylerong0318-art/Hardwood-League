@@ -5,7 +5,7 @@
 <title>Hardwood League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=89bc19ca">
+<link rel="stylesheet" href="css/style.css?v=0fb426ae">
 <!-- Online play and the new-version banner run first, as before. -->
 <script src="js/party.js?v=d4096331"></script>
 <script src="js/update-check.js?v=c65c8a45"></script>
@@ -52,11 +52,11 @@
       <div class="field" id="qSideF"><span>You play as</span><div class="seg">
         <label><input type="radio" name="qs" value="0" checked><span>Home</span></label><label><input type="radio" name="qs" value="1"><span>Away</span></label></div></div>
       <div class="field" id="qTodF" hidden><span>Time of day</span><div class="seg"><label><input type="radio" name="qtod" value="day" checked><span>Daytime</span></label><label><input type="radio" name="qtod" value="sunset"><span>Sunset</span></label><label><input type="radio" name="qtod" value="night"><span>Night</span></label></div></div>
-      <div class="field" id="qRuleF" hidden><span>After a basket</span><div class="seg"><label><input type="radio" name="qrule" value="winner" checked><span>Winner’s ball</span></label><label><input type="radio" name="qrule" value="loser"><span>Loser’s ball</span></label></div></div>
+      <div class="field" id="qToF" hidden><span>Game to</span><div class="seg"><label><input type="radio" name="qto" value="11" checked><span>11</span></label><label><input type="radio" name="qto" value="12"><span>12</span></label></div></div><div class="field" id="qRuleF" hidden><span>After a basket</span><div class="seg"><label><input type="radio" name="qrule" value="winner" checked><span>Winner’s ball</span></label><label><input type="radio" name="qrule" value="loser"><span>Loser’s ball</span></label></div></div>
       <label class="field" id="qLenF"><span>Quarter length</span><select id="qLen"><option value="120">2 min</option><option value="180" selected>3 min</option><option value="240">4 min</option><option value="360">6 min</option></select></label>
       <label class="field"><span>Difficulty</span><select id="qDiff"><option value="0">Rookie</option><option value="1" selected>Pro</option><option value="2">All-Star</option></select></label>
       <label class="field"><span>Auto timeouts</span><select id="qAutoTO"><option value="0">Off: I call them</option><option value="1">On: call them for me</option></select></label>
-      <div class="field"><span>&nbsp;</span><button id="qSliders" class="qp-sl">Sliders</button></div>
+      <div class="field"><span>Game speed</span><div class="seg"><label><input type="radio" name="qspd" value="1" checked><span>1x</span></label><label><input type="radio" name="qspd" value="2"><span>2x</span></label><label><input type="radio" name="qspd" value="4"><span>4x</span></label></div></div><div class="field"><span>&nbsp;</span><button id="qSliders" class="qp-sl">Sliders</button></div>
     </div>
     <button class="qp-go" id="qGo">TIP OFF<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
@@ -64,7 +64,7 @@
 
 <section id="v-game" class="view" hidden>
   <div class="sb" id="sb"></div>
-  <div id="gameCourt" class="courtbox"><div class="vbtns"><button class="vbtn" data-lite aria-pressed="false">Performance: off</button><button class="vbtn" data-snd>Sound</button><button class="vbtn" data-cm>Camera</button><button class="vbtn" data-vt>2D view</button></div><div id="ov" class="ov" hidden></div><div id="subBar" class="subbar"></div><div class="pstat" id="pstat0" hidden></div><div class="pstat r" id="pstat1" hidden></div></div>
+  <div id="gameCourt" class="courtbox"><div class="vbtns"><button class="vbtn" data-lite aria-pressed="false">Performance: off</button><button class="vbtn" data-snd>Sound</button><button class="vbtn" data-spd title="Game speed">Speed: 1x</button><button class="vbtn" data-cm>Camera</button><button class="vbtn" data-vt>2D view</button></div><div id="ov" class="ov" hidden></div><div id="subBar" class="subbar"></div><div class="pstat" id="pstat0" hidden></div><div class="pstat r" id="pstat1" hidden></div></div>
   <div class="legend" id="legend"></div>
 </section>
 
@@ -87,7 +87,7 @@
     <tr><td>Shoot (hold, release at green) / jump to block</td><td><kbd>Space</kbd> or <kbd>J</kbd></td></tr>
     <tr><td>Pass (toward stick direction) / switch defender</td><td><kbd>Q</kbd> or <kbd>K</kbd></td></tr>
     <tr><td>Crossover / steal</td><td><kbd>E</kbd> or <kbd>L</kbd></td></tr>
-    <tr><td>Jump to block (on defense)</td><td><kbd>F</kbd> or <kbd>H</kbd></td></tr><tr><td>Foul on purpose (on defense)</td><td><kbd>R</kbd></td></tr><tr><td>Timeout (when you have the ball)</td><td><kbd>T</kbd></td></tr><tr><td>Switch 2D / 3D view</td><td><kbd>V</kbd></td></tr><tr><td>Sound on / off</td><td><kbd>N</kbd></td></tr><tr><td>Camera: close, broadcast or wide</td><td><kbd>C</kbd></td></tr>
+    <tr><td>Jump to block (on defense)</td><td><kbd>F</kbd> or <kbd>H</kbd></td></tr><tr><td>Foul on purpose (on defense)</td><td><kbd>R</kbd></td></tr><tr><td>Timeout (when you have the ball)</td><td><kbd>T</kbd></td></tr><tr><td>Switch 2D / 3D view</td><td><kbd>V</kbd></td></tr><tr><td>Sound on / off</td><td><kbd>N</kbd></td></tr><tr><td>Game speed: 1x, 2x or 4x</td><td>The <b>Speed</b> button above the court</td></tr><tr><td>Camera: close, broadcast or wide</td><td>The <b>Camera</b> button above the court</td></tr>
     <tr><td>Turbo</td><td><kbd>Shift</kbd></td></tr><tr><td>Pause</td><td><kbd>Esc</kbd></td></tr></table></div>
   <div class="panel help"><h3 style="margin-bottom:8px">2 players, same keyboard</h3><table>
     <tr><th></th><th>Player 1</th><th>Player 2</th></tr>
@@ -112,28 +112,43 @@
     <tr><td>Turbo</td><td>Hold Turbo while moving</td></tr>
     <tr><td>Pause</td><td>❚❚ in the bottom-left corner</td></tr></table>
     <p class="note">The buttons show up on their own on touch screens. Turn the phone sideways for the biggest court.</p></div>
-  <div class="panel help"><h3 style="margin-bottom:8px">How to play well</h3><table>
-    <tr><td>Shot meter</td><td>Hold shoot and let go in the green band. Hit the bright strip in the middle for a PERFECT release, which always goes in and can't be blocked. The strip is wider for better shooters (3-point rating on threes, mid-range rating otherwise) and narrower the farther out you shoot; snipers keep their range longer. The strip is wider for better shooters and shrinks the farther out you shoot, especially past the three-point line (snipers keep their range). A late release bricks.</td></tr>
-    <tr><td>Driving</td><td>Attack the rim: ball handlers get a burst heading to the hoop and can bump through defenders. Press shoot inside the paint to finish with a layup, or a dunk for strong, athletic players.</td></tr>
-    <tr><td>Dribble moves</td><td>E crossover, Z behind the back, X spin, G step-back. Chain two different moves quickly for a combo that breaks ankles more often. A step-back gives your next jumper a small boost.</td></tr>
-    <tr><td>Post game</td><td>F near the basket to post up: back your man down by moving toward the rim, Space for a hook (close) or fadeaway (farther out), X to drop step, F to leave the post.</td></tr>
-    <tr><td>Shot feedback</td><td>Every shot you release shows your timing and how well it was contested. A perfect release turns the ball green. Each player has his own jump shot speed and release.</td></tr>
-    <tr><td>Contests</td><td>On defense, G gets your hands up without jumping: a strong contest with no foul risk.</td></tr>
-    <tr><td>Hot streak</td><td>Hit three in a row and that player is on fire until he misses.</td></tr><tr><td>Cold streak</td><td>Miss three in a row and that player goes ice cold (worse shooting) until he makes one.</td></tr>
-    <tr><td>Ankle breakers</td><td>A crossover next to a defender can freeze him, and good ball handlers do it more often.</td></tr>
-    <tr><td>Defense</td><td>Pass/switch jumps you straight to the man guarding the ball. Press it again to take the defender closest to the ball. Stay between your man and the rim, and time your steals.</td></tr>
-    <tr><td>Blocks</td><td>Press the block key (F, or Y on a gamepad) on defense to jump. Shoot works too. If you're next to the ball as it leaves the shooter's hands, you can swat it. Tall, strong defenders block more, and dunks are hard to block.</td></tr>
-    <tr><td>Fouls</td><td>4 personal fouls in a played game (6 in a full-length sim) and a player fouls out: he heads to the bench for the rest of the game and a sub comes in. The whistle stops play. Shooting fouls send the shooter to the line for 2 or 3 free throws, or 1 after an and-one. A missed last free throw is a live rebound. Reach-ins give the ball back, and from a team's 5th foul in a quarter they're 2 free throws.</td></tr>
-    <tr><td>Throw-ins</td><td>After non-shooting fouls, violations, made baskets and balls out of bounds, a player inbounds from the sideline or baseline. Press pass to throw it in, aiming with your movement keys. You have 5 seconds. The shot clock waits until the ball is caught, and after fouls and violations the game clock does too. After a made basket the computer inbounds for you if you don't.</td></tr>
-    <tr><td>Fouling on purpose</td><td>On defense, press R next to an opponent to foul him and stop the clock. Before the bonus his team just inbounds; once a team is in the bonus (5 fouls in a quarter, or any foul in the last minute of the 4th or overtime) he shoots 2. Foul a shooter and he shoots 2 or 3. The computer fouls on purpose when it's trailing late. Fouls still count toward fouling out.</td></tr>
-    <tr><td>Backcourt</td><td>You have 8 seconds to get the ball past half court. Once you're over, taking it back across is a turnover.</td></tr>
-    <tr><td>Shot clock</td><td>12 seconds (games are short), shown on the scoreboard and on the court by each basket. It turns red under 5, and it switches off when less time than that is left in the quarter. An offensive rebound resets it to 7.</td></tr><tr><td>Snipers</td><td>Any player with 95+ three-point rating is a sniper. He has range well past the arc, shrugs off contests, gets a wider perfect window and makes it rain. Idris Crowder of the Hammers starts as one.</td></tr><tr><td>3 seconds</td><td>An offensive player can’t stay in the painted lane for more than 3 seconds while his team has the ball in the frontcourt. Driving or shooting stops the count, and leaving the lane resets it. A “3 SEC!” warning flashes over your player just before. Break it and the other team gets the ball.</td></tr>
-    <tr><td>Taking a charge</td><td>On defense, get in front of a driving ball handler and stop moving. If he runs into you outside the area right under the basket, you can draw an offensive foul: he gets a foul and turns it over. Moving defenders can’t draw charges.</td></tr>
-    <tr><td>Stamina</td><td>Every player tires as he runs, and turbo drains him fast. Tired players are slower and shoot worse. The bar under your player's name shows his energy. Players recover on the bench, during timeouts and between quarters.</td></tr>
-    <tr><td>Rotations</td><td>With automatic rotations on, tired players are swapped for fresh bench players of the same type at every stoppage, and starters return once rested. Turn it off in the timeout screen to make all your own subs.</td></tr>
-    <tr><td>Timeouts</td><td>4 per game, plus 1 more for the 4th quarter. Call one with T when your team has the ball. The computer manages its timeouts like a real coach: at most 1 in the 1st quarter, 2 by halftime and 3 through the 3rd, saving at least 2 for the 4th and 1 for the final possession. It calls them to stop big runs (8-0 early, 6-0 in the 4th), rest an exhausted lineup, set up plays late in close games, and save the ball when a player is trapped, the shot clock is about to expire, or a throw-in or the 8-second count is running out. Turn on Auto timeouts in Quick game or Season to have the game call them for your team the same way. Play stops, you can make subs, and you inbound from the sideline.</td></tr>
-    <tr><td>Superstars</td><td>Every team has one. Sniper (95+ 3PT): deep range, ignores contests. Slasher (95+ inside, 90+ speed): finishes and dunks from farther out, hard to stop at the rim. Rim protector (95+ defense, 6'10"+): blocks from farther away and far more often. Lockdown (96+ defense): steals and jumps passing lanes. Floor general (97+ passing): fast passes that are hard to pick off, and his passes lead to better shots. Handles (97+ handling): breaks ankles and is hard to strip. Mid-range maestro (97+ mid-range): automatic from the elbow. Set any player's ratings in the editor to unlock these.</td></tr>
-    <tr><td>Ratings</td><td>Speed, inside, mid-range, three, passing, handling, defense and rebounding all change what happens on the court and in sims.</td></tr></table></div>
+  <div class="panel help tips-panel"><h3 style="margin-bottom:4px">How to play well</h3>
+    <div class="tips">
+    <section><h4>Offense</h4>
+      <div class="tip"><b>Shot meter</b><p>Hold shoot and let go in the green band. The bright strip in the middle is a PERFECT release: it always goes in and can’t be blocked. The strip is wider for better shooters and shrinks the farther out you shoot. Letting go late bricks it.</p></div>
+      <div class="tip"><b>Driving</b><p>Ball handlers get a burst toward the hoop and can bump through defenders. Press shoot in the paint for a layup, or a dunk for strong, athletic players.</p></div>
+      <div class="tip"><b>Dribble moves</b><p>E crossover, Z behind the back, X spin, G step-back. Chain two different moves fast for a combo. A step-back boosts your next jumper.</p></div>
+      <div class="tip"><b>Ankle breakers</b><p>A crossover right next to a defender can freeze him. Good ball handlers do it more often.</p></div>
+      <div class="tip"><b>Post game</b><p>F near the basket to post up and back your man down. Space for a hook or fadeaway, X to drop step, F to leave the post.</p></div>
+      <div class="tip"><b>Shot feedback</b><p>Every shot shows your timing and how contested it was. A perfect release turns the ball green.</p></div>
+    </section>
+    <section><h4>Defense</h4>
+      <div class="tip"><b>Switching</b><p>Pass/switch jumps you to the man guarding the ball. Press again for the defender closest to the ball. Stay between your man and the rim.</p></div>
+      <div class="tip"><b>Steals</b><p>Get right next to the ball handler and reach with E. Reaching from too far misses, and reaching too often draws fouls.</p></div>
+      <div class="tip"><b>Contests</b><p>G puts your hands up without jumping: a strong contest with no foul risk.</p></div>
+      <div class="tip"><b>Blocks</b><p>F (Y on a gamepad) to jump as the shooter rises. Be next to the ball as it leaves his hands. Tall defenders block more; dunks are hard to block.</p></div>
+      <div class="tip"><b>Taking a charge</b><p>Get in front of a driver and stop moving. If he runs into you outside the area under the basket, it’s an offensive foul.</p></div>
+      <div class="tip"><b>Fouling on purpose</b><p>R next to an opponent stops the clock. Before the bonus they just inbound; in the bonus (5 team fouls in a quarter, or the last minute) he shoots 2.</p></div>
+    </section>
+    <section><h4>Streaks and stars</h4>
+      <div class="tip"><b>On fire</b><p>Make three in a row and a player is on fire, shooting better until he misses. Coaches leave a player on fire in the game.</p></div>
+      <div class="tip"><b>Ice cold</b><p>Miss three in a row and he goes ice cold, shooting worse until he makes one. Coaches sit cold players sooner.</p></div>
+      <div class="tip"><b>Superstars</b><p>Every team has one. Sniper (95+ 3PT): deep range, ignores contests. Slasher (95+ inside, 90+ speed): finishes from farther out. Rim protector (95+ DEF, 6'10"+): blocks more, from farther. Lockdown (96+ DEF): steals and jumps lanes. Floor general (97+ PAS): sharp, safe passes. Handles (97+ HND): breaks ankles, hard to strip. Mid-range maestro (97+ MID): automatic from the elbow.</p></div>
+      <div class="tip"><b>Ratings</b><p>Speed, inside, mid-range, three, passing, handling, defense and rebounding all matter, on the court and in sims. Change them in the editor.</p></div>
+    </section>
+    <section><h4>Rules</h4>
+      <div class="tip"><b>Shot clock</b><p>12 seconds, shown on the scoreboard and by each basket. It turns red under 5. An offensive rebound resets it to 7.</p></div>
+      <div class="tip"><b>Backcourt</b><p>8 seconds to get past half court. Once you’re over, going back is a turnover.</p></div>
+      <div class="tip"><b>3 seconds</b><p>Offense can’t stay in the lane for 3 seconds; a “3 SEC!” warning flashes first. A defender camping in the lane gives up a technical free throw.</p></div>
+      <div class="tip"><b>Throw-ins</b><p>Press pass to pick who gets it, aiming with your movement keys. If you don’t, the ball goes in by itself after a moment.</p></div>
+      <div class="tip"><b>Fouls</b><p>4 personal fouls in a played game (6 in a sim) and a player is out. Shooting fouls give 2 or 3 free throws, 1 after an and-one. From a team’s 5th foul in a quarter, reach-ins give 2 free throws.</p></div>
+    </section>
+    <section><h4>Running your team</h4>
+      <div class="tip"><b>Stamina</b><p>Players tire as they run, and turbo drains them fast. Tired players are slower and shoot worse. They recover on the bench and during breaks.</p></div>
+      <div class="tip"><b>Rotations</b><p>With automatic rotations on, tired or cold players are swapped out at stoppages and starters come back once rested. Turn it off in the timeout screen to make your own subs.</p></div>
+      <div class="tip"><b>Timeouts</b><p>4 per game, plus 1 for the 4th quarter. Press T when you have the ball. You can make subs, then inbound from the sideline. Auto timeouts in Quick game or Season calls them for you like a real coach.</p></div>
+    </section>
+    </div></div>
   </div>
 </section>
 </main>
@@ -145,22 +160,22 @@
 <script src="js/league.js?v=1b7bd226"></script>
 <script src="js/sim.js?v=9e181d0c"></script>
 <script src="js/court.js?v=b32cc6a7"></script>
-<script src="js/engine.js?v=dac761d6"></script>
+<script src="js/engine.js?v=947b43e7"></script>
 <script src="js/feel.js?v=d26a9fc1"></script>
-<script src="js/input.js?v=c8458072"></script>
-<script src="js/loop.js?v=cd2ac6b2"></script>
-<script src="js/render3d.js?v=e653e57c"></script>
-<script src="js/park.js?v=18a4f0a7"></script>
+<script src="js/input.js?v=bb5d60ed"></script>
+<script src="js/loop.js?v=cbf19675"></script>
+<script src="js/render3d.js?v=c9da56fe"></script>
+<script src="js/park.js?v=5eb18762"></script>
 <script src="js/boxscore.js?v=2904867c"></script>
-<script src="js/quick.js?v=0f1e245e"></script>
+<script src="js/quick.js?v=611c0c05"></script>
 <script src="js/franchise.js?v=f9b39b93"></script>
 <script src="js/allstar.js?v=37cfd6c1"></script>
-<script src="js/online.js?v=1ef64d3a"></script>
+<script src="js/online.js?v=9ddfd3bd"></script>
 <script src="js/rosters.js?v=a3348571"></script>
 <script src="js/achievements.js?v=538bf559"></script>
-<script src="js/tutorial.js?v=9a329da8"></script>
-<script src="js/touch.js?v=28c92f16"></script>
-<script src="js/replay.js?v=94ecad97"></script>
+<script src="js/tutorial.js?v=d1fa3544"></script>
+<script src="js/touch.js?v=3ad36951"></script>
+<script src="js/replay.js?v=b37055b8"></script>
 <script src="js/records.js?v=9471720e"></script>
 <script src="js/saves.js?v=18a02042"></script>
 <script src="js/main.js?v=b27f1b98"></script>
