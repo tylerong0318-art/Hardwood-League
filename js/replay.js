@@ -272,13 +272,74 @@ function rpLast() {
 /* buttons for the pause menu and the final screen */
 function rpBtn(g, where) {
   if (!g || g.online || g.remote) return '';
-  if (where === 'hl') return rpHas(g, 'hl') ? `<button id="ovHL">▶ Highlights (${g.rp0.hl.length})</button>` : '';
+  if (where === 'hl')
+    return rpHas(g, 'hl')
+      ? `<button id="ovHL">▶ Highlights (${g.rp0.hl.length})</button>${
+          rpCanSave()
+            ? '<button id="ovClip" title="Play the highlights and save them as a video">⬇ Save clip</button>'
+            : ''
+        }`
+      : '';
   return rpHas(g) ? '<button id="pRep">▶ Instant replay</button>' : '';
+}
+/* ---- saving highlights as a video: record the game canvas while the highlights play ---- */
+const rpMime = () =>
+  ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(
+    m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)
+  );
+const rpCanSave = () => !!(typeof cv !== 'undefined' && cv.captureStream && rpMime());
+function rpSave(g, after) {
+  const mime = rpMime();
+  if (!mime || !cv.captureStream) {
+    toast('This browser can’t record video.');
+    return;
+  }
+  let rec;
+  const chunks = [];
+  try {
+    rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6e6 });
+  } catch (err) {
+    console.error(err);
+    toast('Recording didn’t start in this browser.');
+    return;
+  }
+  rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    if (!chunks.length) return;
+    const blob = new Blob(chunks, { type: mime.split(';')[0] }),
+      a = document.createElement('a'),
+      t = g.teams;
+    a.href = URL.createObjectURL(blob);
+    a.download = `hardwood-${t[0].ab}-${t[1].ab}-highlights.${mime.includes('mp4') ? 'mp4' : 'webm'}`.toLowerCase();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast('Highlight clip saved to your downloads.');
+  };
+  rec.start(250);
+  toast('Recording the highlights… press Esc to stop early.');
+  rpPlay(g.rp0.hl, () => {
+    if (rec.state !== 'inactive') rec.stop();
+    after && after();
+  });
+  if (!g.rp) {
+    if (rec.state !== 'inactive') rec.stop();
+    after && after();
+  }
 }
 function rpBind(g) {
   const ov = $('#ov'),
     hl = $('#ovHL'),
+    clip = $('#ovClip'),
     rp = $('#pRep');
+  if (clip)
+    clip.onclick = () => {
+      ov.hidden = true;
+      rpSave(g, () => {
+        ov.hidden = false;
+      });
+    };
   if (hl)
     hl.onclick = () => {
       ov.hidden = true;

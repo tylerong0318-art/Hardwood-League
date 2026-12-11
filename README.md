@@ -2,7 +2,9 @@
 
 A basketball game that runs in the browser. It's a plain static site (HTML, CSS and JavaScript files) with no build step. Nothing needs installing to play it; Node is only needed for the optional tests.
 
-Modes: Quick Play, Franchise (seasons, playoffs, All-Star weekend, draft and free agency, career records), 3v3 park (day, sunset or night; winner's or loser's ball), a roster and logo editor, a trophy case, and Online play. There is a tutorial on the Controls page, instant replay in the pause menu, highlights after each game, and on-screen touch controls on phones and tablets.
+Modes: Quick Play, Franchise (seasons, playoffs, All-Star weekend, draft and free agency, career records), 3v3 park (day, sunset or night; winner's or loser's ball), a roster and logo editor, a trophy case, and Online play. There is a tutorial on the Controls page, instant replay in the pause menu, highlights after each game (saveable as a video clip), a shot chart on the final screen, and on-screen touch controls on phones and tablets.
+
+Coins & challenges: every game against the CPU earns coins, with more for wins, daily challenges (including a 1v1 to 11 with a random player against another random player), a weekly scenario game and an 8-squad 3v3 tournament. Coins buy ball designs, arena floors and shot trails. Difficulty can be set to Adaptive, which gets tougher while you lead and easier while you trail. The Controls page has a colorblind-friendly mode and lets you change player 1's keys.
 
 ## Run it locally
 
@@ -118,9 +120,13 @@ js/touch.js           on-screen joystick and buttons for touch screens
 js/replay.js          instant replay and end-of-game highlights
 js/records.js         franchise career stats and records
 js/saves.js           franchise save file download and upload
-js/main.js            navigation and startup (loads last)
+js/main.js            navigation and startup
+js/shotchart.js       shot charts on the final screen
+js/coins.js           coins, daily and weekly challenges, the shop
+js/tourney.js         3v3 tournament bracket
+js/a11y.js            colorblind mode and key remapping
 tools/stamp.mjs       version-stamps the links in index.html
 tests/                headless browser tests (npm test); serve.mjs is the dev server (npm start)
 ```
 
-The game scripts are regular (non-module) scripts that share one global scope, loaded in the order listed in `index.html`. A file can freely call functions from any other file inside event handlers and the game loop. Code that runs immediately when a file loads should only use things from files above it. Startup work belongs in `js/main.js`, which loads last. Keeping them as regular scripts is also why double-clicking `index.html` still works.
+The game scripts are regular (non-module) scripts that share one global scope, loaded in the order listed in `index.html`. A file can freely call functions from any other file inside event handlers and the game loop. Code that runs immediately when a file loads should only use things from files above it. Startup work belongs in `js/main.js` or a file after it (`js/shotchart.js`, `js/coins.js`, `js/tourney.js` and `js/a11y.js` load after it). Keeping them as regular scripts is also why double-clicking `index.html` still works.

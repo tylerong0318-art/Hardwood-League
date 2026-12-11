@@ -89,7 +89,7 @@ const ACH = {
       if (this.d.wins >= 50) this.unlock('win50');
       if (sc[t] - sc[1 - t] >= 20) this.unlock('blowout');
       if (sc[1 - t] * 2 <= sc[t]) this.unlock('lockdown');
-      if ((g.diff || 0) >= 2 && !g.online) this.unlock('allstar');
+      if (g.diff === 2 && !g.online) this.unlock('allstar');
       if (g.online) this.unlock('online');
       try {
         trackFlow(g);

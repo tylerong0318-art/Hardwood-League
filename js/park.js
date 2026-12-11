@@ -638,6 +638,8 @@ function kitFor(tm, st) {
   return { jer, trim: tr, shorts: shade(jer, 0.8), num: tr };
 }
 function kitOf(ti) {
+  /* colorblind mode: one team light, the other dark, so they're told apart without relying on hue */
+  if (cbOn()) return kitFor(G.teams[ti], ti ? 'alt' : 'home');
   return kitFor(G.teams[ti], (G.uni && G.uni[ti]) || (ti ? 'away' : 'home'));
 }
 function fallAng(e) {
@@ -1177,52 +1179,97 @@ function drawPerson(e, P) {
   }
   cx.lineCap = 'butt';
 }
-function drawBall(x, y, r, rot) {
-  cx.fillStyle = '#e8742a';
-  cx.beginPath();
-  cx.arc(x, y, r, 0, 7);
-  cx.fill();
-  cx.save();
-  cx.beginPath();
-  cx.arc(x, y, r, 0, 7);
-  cx.clip();
-  cx.fillStyle = '#c25a18';
-  cx.fillRect(x - r, y - r, 2 * r, 2 * r);
-  cx.fillStyle = '#e8742a';
-  cx.beginPath();
-  cx.arc(x - r * 0.14, y - r * 0.16, r * 0.95, 0, 7);
-  cx.fill();
-  if (r >= 2.5) {
-    cx.translate(x, y);
-    cx.rotate(rot);
-    cx.strokeStyle = '#2a1307';
-    cx.lineWidth = Math.max(0.9, r * 0.12);
-    cx.lineCap = 'round';
+/* the shop's ball design (js/coins.js) and shot trail; plain orange if that file isn't loaded */
+const BALL_DEF = ['#d2622a', '#8a3d0f', '#e9a37a', '#231108'];
+const ballTr = [];
+function drawTrail(x, y, r) {
+  const T = typeof COS !== 'undefined' ? COS.trail() : null,
+    now = performance.now() / 1000,
+    b = G && G.ball;
+  if (!T) return;
+  if (b && b.state === 'shot') ballTr.push({ x, y, r, t: now });
+  while (ballTr.length && now - ballTr[0].t > 0.32) ballTr.shift();
+  for (let i = 0; i < ballTr.length; i++) {
+    const p = ballTr[i],
+      a = 1 - (now - p.t) / 0.32;
+    cx.globalAlpha = Math.max(0, a) * 0.7;
+    cx.fillStyle = a > 0.66 ? T[0] : a > 0.33 ? T[1] : T[2];
     cx.beginPath();
-    cx.moveTo(-r, 0);
-    cx.lineTo(r, 0);
-    cx.moveTo(0, -r);
-    cx.lineTo(0, r);
-    cx.stroke();
-    cx.beginPath();
-    cx.ellipse(-r * 1.1, 0, r * 0.62, r * 1.05, 0, -Math.PI / 2, Math.PI / 2);
-    cx.stroke();
-    cx.beginPath();
-    cx.ellipse(r * 1.1, 0, r * 0.62, r * 1.05, 0, Math.PI / 2, Math.PI * 1.5);
-    cx.stroke();
-  }
-  cx.restore();
-  if (r >= 2.5) {
-    cx.fillStyle = '#f6a066';
-    cx.beginPath();
-    cx.ellipse(x - r * 0.4, y - r * 0.42, r * 0.24, r * 0.13, -0.6, 0, 7);
+    cx.arc(p.x, p.y, p.r * (0.35 + a * 0.6), 0, 7);
     cx.fill();
   }
-  cx.strokeStyle = '#2a1307';
-  cx.lineWidth = Math.max(1, r * 0.1);
+  cx.globalAlpha = 1;
+}
+/* A basketball: a shaded sphere with the four seams (across, down, and the two side curves).
+   C = [leather, dark leather, light leather, seams, optional side-panel color]. Seams are quadratic curves on a unit ball. */
+const BALL_SEAMS = [
+  [-1, 0, 0, 0.18, 1, 0],
+  [0, -1, -0.14, 0, 0, 1],
+  [-0.62, -0.79, -0.25, 0, -0.62, 0.79],
+  [0.62, -0.79, 0.25, 0, 0.62, 0.79],
+];
+function drawBall(x, y, r, rot) {
+  const C = typeof COS !== 'undefined' ? COS.ball() : BALL_DEF;
+  drawTrail(x, y, r);
+  cx.save();
+  cx.translate(x, y);
   cx.beginPath();
-  cx.arc(x, y, r, 0, 7);
+  cx.arc(0, 0, r, 0, 7);
+  cx.fillStyle = C[0];
+  cx.fill();
+  cx.save();
+  cx.clip();
+  if (r >= 2.5) {
+    cx.save();
+    cx.rotate(rot);
+    cx.scale(r, r);
+    if (C[4]) {
+      cx.fillStyle = C[4];
+      cx.beginPath();
+      cx.moveTo(-0.62, -0.79);
+      cx.quadraticCurveTo(-0.25, 0, -0.62, 0.79);
+      cx.arc(0, 0, 1.02, 2.24, 4.04);
+      cx.fill();
+      cx.beginPath();
+      cx.moveTo(0.62, -0.79);
+      cx.quadraticCurveTo(0.25, 0, 0.62, 0.79);
+      cx.arc(0, 0, 1.02, 0.905, -0.905, true);
+      cx.fill();
+    }
+    cx.strokeStyle = C[3];
+    cx.lineWidth = Math.max(0.8, r * 0.06) / r;
+    cx.lineCap = 'round';
+    cx.beginPath();
+    for (const q of BALL_SEAMS) {
+      cx.moveTo(q[0], q[1]);
+      cx.quadraticCurveTo(q[2], q[3], q[4], q[5]);
+    }
+    cx.stroke();
+    cx.restore();
+  }
+  /* matte leather: light from the top left, falling off gently toward the edge (no gloss) */
+  const sh = cx.createRadialGradient(-r * 0.3, -r * 0.35, 0, -r * 0.15, -r * 0.15, r * 1.3);
+  sh.addColorStop(0, 'rgba(255,255,255,.07)');
+  sh.addColorStop(0.5, 'rgba(0,0,0,0)');
+  sh.addColorStop(1, 'rgba(0,0,0,.34)');
+  cx.fillStyle = sh;
+  cx.fillRect(-r, -r, 2 * r, 2 * r);
+  cx.restore();
+  cx.strokeStyle = 'rgba(0,0,0,.28)';
+  cx.lineWidth = Math.max(0.6, r * 0.035);
+  cx.beginPath();
+  cx.arc(0, 0, r, 0, 7);
   cx.stroke();
+  cx.restore();
+}
+/* the same ball as an SVG, for the shop */
+function ballSVG(C, sz = 54, id = 'b') {
+  const f = n => (n * 50).toFixed(1),
+    seams = BALL_SEAMS.map(q => `M${f(q[0])} ${f(q[1])}Q${f(q[2])} ${f(q[3])} ${f(q[4])} ${f(q[5])}`).join(''),
+    panels = C[4]
+      ? `<path fill="${C[4]}" d="M-31 -39.5Q-12.5 0 -31 39.5A51 51 0 0 1 -31 -39.5ZM31 -39.5Q12.5 0 31 39.5A51 51 0 0 0 31 -39.5Z"/>`
+      : '';
+  return `<svg viewBox="-53 -53 106 106" width="${sz}" height="${sz}" aria-hidden="true"><defs><clipPath id="${id}c"><circle r="50"/></clipPath><radialGradient id="${id}s" cx="-8" cy="-8" fx="-15" fy="-17" r="65" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient><pattern id="${id}p" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".65" fill="#000" fill-opacity=".1"/><circle cx="3" cy="3" r=".65" fill="#000" fill-opacity=".06"/></pattern></defs><g clip-path="url(#${id}c)"><circle r="50" fill="${C[0]}"/>${panels}<circle r="50" fill="url(#${id}p)"/><path d="${seams}" fill="none" stroke="${C[3]}" stroke-width="3" stroke-linecap="round"/><circle r="50" fill="url(#${id}s)"/></g><circle r="49.6" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.6"/></svg>`;
 }
 function fmtClock(c) {
   c = Math.max(0, c);

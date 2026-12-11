@@ -116,7 +116,7 @@ function qsFix() {
       tod: 'day',
     };
   }
-  if (QS.to !== 11 && QS.to !== 12) QS.to = 11;
+  if (QS.to !== 11 && QS.to !== 21) QS.to = 11;
   for (const sq of QS.s)
     while (sq.length < 3) {
       const p = pool.find(p => !used.has(p.id) && !QS.s.flat().includes(p.id));

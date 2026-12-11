@@ -87,9 +87,10 @@ function buildCourt(home) {
     gr.addColorStop(0, '#3a3d42');
     gr.addColorStop(1, '#2a2c30');
   } else {
-    gr.addColorStop(0, '#e3b277');
-    gr.addColorStop(0.5, '#d6a065');
-    gr.addColorStop(1, '#c78d52');
+    const F = typeof COS !== 'undefined' ? COS.floor().f2 : ['#e3b277', '#d6a065', '#c78d52'];
+    gr.addColorStop(0, F[0]);
+    gr.addColorStop(0.5, F[1]);
+    gr.addColorStop(1, F[2]);
   }
   g.fillStyle = gr;
   g.fillRect(X(-1.3), Y(-1.3), 96.6 * S, 52.6 * S);
