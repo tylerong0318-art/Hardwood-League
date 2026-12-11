@@ -31,7 +31,7 @@ function newGame(o) {
     demo: !!o.demo,
     uni: o.uni || null,
     park: !!o.park,
-    N: o.park ? 3 : 5,
+    N: o.park ? o.n || 3 : 5,
     tod: o.tod || 'day',
     rule: o.rule === 'loser' ? 'loser' : 'winner',
     season: !!o.season,
@@ -42,7 +42,7 @@ function newGame(o) {
     clock: o.qlen || 180,
     sc: 12,
     poss: 0,
-    cur: [0, o.park ? 3 : 5],
+    cur: [0, o.park ? o.n || 3 : 5],
     turbo: [1, 1],
     fx: [],
     state: 'play',
@@ -78,7 +78,7 @@ function newGame(o) {
       all.forEach(p => {
         if (OUT[p.id] && OUT[p.id].g > 0) g.fo[p.id] = 1;
       });
-    (av.length >= (o.park ? 3 : 5) ? av : all).slice(0, o.park ? 3 : 5).forEach((p, slot) => {
+    (av.length >= (o.park ? o.n || 3 : 5) ? av : all).slice(0, o.park ? o.n || 3 : 5).forEach((p, slot) => {
       g.P.push({
         pl: p,
         t: ti,
@@ -479,8 +479,7 @@ function resumeTimeout() {
 function showTimeoutMenu() {
   const g = G,
     hum = [0, 1].filter(t => g.ctrl[t] !== 'cpu');
-  const bar = s =>
-    `<span class="stb"><i style="width:${Math.round(s * 100)}%;background:${s > 0.6 ? '#4ade80' : s > 0.35 ? '#fbbf24' : '#f87171'}"></i></span>`;
+  const bar = s => `<span class="stb"><i style="width:${Math.round(s * 100)}%;background:${stamCol(s)}"></i></span>`;
   const panel = t => {
     const tm = g.teams[t],
       court = g.P.filter(e => e.t === t),
@@ -1496,7 +1495,15 @@ function parkCheck(t) {
   });
 }
 const cpuTeam = t => G.ctrl[t] === 'cpu' && G.ctrl[1 - t] !== 'cpu';
-const diffK = (t, arr) => (cpuTeam(t) ? arr[G.diff] : arr[1]);
+/* difficulty 3 is Adaptive: the CPU plays like Rookie when you trail by 10, Pro when it's even and All-Star
+   when you lead by 10, sliding smoothly in between, so blowouts either way are rarer */
+const diffLevel = t => (G.diff === 3 ? clamp(1 + (G.score[1 - t] - G.score[t]) / 10, 0, 2) : G.diff);
+const diffK = (t, arr) => {
+  if (!cpuTeam(t)) return arr[1];
+  const lv = diffLevel(t),
+    i = Math.min(1, Math.floor(lv));
+  return arr[i] + (arr[i + 1] - arr[i]) * (lv - i);
+};
 const SLD = Object.assign({ shoot: 50, foul: 50, inj: 50, speed: 50 }, store.get('hwl-sliders') || {});
 function openSliders() {
   const m = $('#modal'),
@@ -1736,8 +1743,9 @@ function doShot(e, qual) {
   if (e.postKind === 'HOOK') {
     kind = 'HOOK';
     pct = 0.56 + (p.ins - 75) * 0.008 - Math.max(0, d - 5) * 0.018;
-  } else if (d < fin) {
+  } else if (d < fin || e.oop) {
     const dunk =
+      e.oop ||
       (d < 5.2 + bLvl(p, 'Posterizer') * 0.5 && p.ins >= 68 && (p.h >= 76 || p.spd >= 84)) ||
       (hasB(p, 'Slasher') && d < 8);
     kind = dunk ? 'DUNK' : 'LAYUP';
@@ -2507,7 +2515,7 @@ function blockShot(o) {
   b.vz = 5;
   b.z = Math.min(b.z, 9);
 }
-function passBall(e, tm) {
+function passBall(e, tm, oop) {
   const g = G,
     b = g.ball;
   b.state = 'pass';
@@ -2518,7 +2526,7 @@ function passBall(e, tm) {
   b.y = e.y + e.fy;
   b.z = 5;
   g.lastPass = { from: e, to: tm, time: g.time };
-  const sp = hasB(e.pl, 'Floor general') ? 60 : 46;
+  const sp = (hasB(e.pl, 'Floor general') ? 60 : 46) * (oop ? 0.72 : 1);
   let px = tm.x + tm.fx,
     py = tm.y + tm.fy;
   for (let i = 0; i < 3; i++) {
@@ -2537,9 +2545,18 @@ function passBall(e, tm) {
   b.flight = d / sp;
   b.passT = 0;
   b.lead = { x: px, y: py };
-  b.lob = d > 30 ? 2 + d * 0.06 : 0;
+  b.lob = oop ? 5 + d * 0.05 : d > 30 ? 2 + d * 0.06 : 0;
+  b.oop = !!oop;
   b.wasIn = b.x >= 0 && b.x <= 94 && b.y >= 0 && b.y <= 50;
   b.defl = false;
+}
+/* Can this player finish a lob with a dunk? Close to the rim and athletic enough. */
+function canOop(m, range = 9.5) {
+  const p = m.pl;
+  return (
+    dist(m, atk(m.t)) < range &&
+    ((p.ins >= 66 && (p.h >= 76 || p.spd >= 82)) || hasB(p, 'Slasher') || bLvl(p, 'Posterizer') > 0)
+  );
 }
 function passTargetDir(e, mx, my) {
   const mates = G.P.filter(p => p.t === e.t && p !== e);
@@ -3572,6 +3589,22 @@ function aiHandle(e, dt) {
         startShot(e);
         return;
       }
+      /* lob to an athletic teammate cutting at the rim */
+      if (crossed && e.holdT > 0.2 && d > 12 && Math.random() < 0.12) {
+        const hh = h,
+          cut = g.P.find(m => {
+            if (m.t !== e.t || m === e || !canOop(m) || openness(m) < 3) return false;
+            const dm = dist(e, m),
+              v = Math.hypot(m.vx || 0, m.vy || 0),
+              toward =
+                v > 4 && ((hh.x - m.x) * (m.vx || 0) + (hh.y - m.y) * (m.vy || 0)) / v / (dist(m, hh) || 1) > 0.5;
+            return dm > 10 && dm < 34 && toward;
+          });
+        if (cut) {
+          passBall(e, cut, true);
+          return;
+        }
+      }
       if (crossed && open < 6 && e.holdT > 0.25) {
         const wo = g.P.filter(
           m => m.t === e.t && m !== e && inFront(m) && openness(m) > 8 && canShootFrom(m) && dist(e, m) < 38
@@ -3683,7 +3716,8 @@ const PLAYS = {
 function callPlay(t, n) {
   const g = G,
     b = g.ball;
-  if (g.park) return;
+  /* set plays need a teammate: they work in 5v5 and 3v3, not 1v1 */
+  if (NP() < 2) return;
   const P = PLAYS[n];
   if (!P || g.poss !== t || b.state !== 'held' || !b.holder || b.holder.t !== t || g.inb) return;
   const k = P[0],
@@ -4025,7 +4059,55 @@ function aiControl(e, dt) {
       dir = dh.x < 47 ? 1 : -1;
     tgt = { x: bx + dir * clamp((tgt.x - bx) * dir, 3.5, 14), y: clamp(tgt.y, 18.5, 31.5) };
   }
+  if (tgt) {
+    const hp = teamHelp(e);
+    if (hp) {
+      tgt = hp;
+      spm = Math.max(spm || 1, 1.1);
+    }
+  }
   steer(e, tgt, spm);
+}
+/* team defense on top of man and zone. Only the CPU defender nearest the ball (not the one guarding it) reacts:
+   - double team: a ball handler who is on fire or has Handles gets trapped in the frontcourt (Pro and up)
+   - help: when a driver gets past his man near the basket, that defender steps in between him and the rim */
+function teamHelp(e) {
+  const g = G,
+    b = g.ball,
+    h = b.holder;
+  if (!h || b.state !== 'held' || h.t === e.t || !g.crossed || g.inb || NP() < 2 || e.human) return null;
+  const hoop = atk(h.t),
+    dh = dist(h, hoop) || 1,
+    D = g.P.filter(p => p.t === e.t),
+    onBall = D.find(d => manOfDef(d) === h) || D.slice().sort((a, c) => dist(a, h) - dist(c, h))[0];
+  if (e === onBall) return null;
+  const recent = d => g.time - Math.max(d.helping || -9, d.doubling || -9) < 0.5;
+  const near =
+    D.find(d => d !== onBall && !d.human && recent(d)) ||
+    D.filter(d => d !== onBall && !d.human).sort((a, c) => dist(a, h) - dist(c, h))[0];
+  if (near !== e) return null;
+  const keep = recent(e);
+  if (dh < (keep ? 27 : 24) && h.sm == null && (isHot(h.pl) || hasB(h.pl, 'Handles')) && diffLevel(e.t) >= 0.75) {
+    /* come from the side the on-ball defender isn't covering, a little toward the rim */
+    const ux = h.x - onBall.x,
+      uy = h.y - onBall.y,
+      l = Math.hypot(ux, uy) || 1,
+      side = (h.y - 25) * (hoop.x - h.x) >= 0 ? 1 : -1;
+    e.doubling = g.time;
+    return {
+      x: h.x + (-uy / l) * 2.4 * side + ((hoop.x - h.x) / dh) * 1.2,
+      y: clamp(h.y + (ux / l) * 2.4 * side + ((hoop.y - h.y) / dh) * 1.2, 1, 49),
+    };
+  }
+  const beaten =
+    dh < (keep ? 20 : 18) &&
+    dist(onBall, hoop) > dh + (keep ? 0.2 : 1.5) &&
+    (h.drive > 0 || Math.hypot(h.vx, h.vy) > 6);
+  if (beaten) {
+    e.helping = g.time;
+    return { x: h.x + ((hoop.x - h.x) / dh) * 3.2, y: h.y + ((hoop.y - h.y) / dh) * 3.2 };
+  }
+  return null;
 }
 function handleHuman(t, dt) {
   const g = G,
@@ -4066,7 +4148,8 @@ function handleHuman(t, dt) {
     else if (I.shootDown) startShot(e);
     else if (I.passDown) {
       const tm = passTargetDir(e, I.mx, I.my);
-      if (tm) passBall(e, tm);
+      /* holding turbo while passing to a teammate cutting to the rim is a lob; any other pass is a normal pass */
+      if (tm) passBall(e, tm, I.turbo && canOop(tm, 18));
     } else if (I.stealDown) dribbleMove(e, 'cross');
     else if (I.zDown) dribbleMove(e, 'btb');
     else if (I.xDown) dribbleMove(e, 'spin');
@@ -4221,7 +4304,16 @@ function updateBall(dt) {
       for (const m of g.P) {
         if (m.t !== b.from.t || m === b.from || m.stun > 0) continue;
         if (Math.hypot(m.x + m.fx * 0.8 - b.x, m.y + m.fy * 0.8 - b.y) < (m === t ? 2.1 : 1.5)) {
+          const oop = b.oop && m === t && canOop(m);
+          b.oop = false;
           give(m);
+          if (oop) {
+            // Caught in the air near the rim: finish with a dunk straight away.
+            m.oop = true;
+            fx('ALLEY-OOP!', m.x, m.y - 4, '#fbbf24', 1.6);
+            doShot(m, 'good');
+            m.oop = false;
+          }
           return;
         }
       }

@@ -22,6 +22,7 @@ function show(v, force) {
       b.classList.toggle('on', b.dataset.v === v);
     });
     if (v === 'menu') renderMenu();
+    if (v === 'tutorial') tutPage();
     if (v !== 'sim' && simTimer) {
       clearInterval(simTimer);
       simTimer = null;
@@ -108,10 +109,18 @@ addEventListener('keydown', e => {
   if (view !== 'menu' || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.code === 'ArrowDown' || e.code === 'KeyS') {
     e.preventDefault();
-    menuSel(mSel + 1);
+    const n = document.querySelectorAll('#mTiles .xm-tile').length;
+    /* rows: 0, 1, 2, then pairs (3,4) (5,6), then the wide Tutorial tile (7) */
+    menuSel(mSel === n - 1 ? 0 : mSel >= 5 ? n - 1 : mSel >= 3 ? mSel + 2 : mSel + 1);
   } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
     e.preventDefault();
-    menuSel(mSel - 1);
+    menuSel(mSel === 7 ? 5 : mSel >= 5 ? mSel - 2 : mSel >= 3 ? 2 : mSel - 1);
+  } else if (/^(ArrowRight|KeyD|ArrowLeft|KeyA)$/.test(e.code) && mSel >= 3 && mSel <= 6) {
+    /* the small buttons sit two to a row */
+    e.preventDefault();
+    const col = (mSel - 3) % 2,
+      right = /Right|KeyD/.test(e.code);
+    if (right ? col === 0 : col === 1) menuSel(mSel + (right ? 1 : -1));
   } else if (e.code === 'Enter' || e.code === 'Space') {
     e.preventDefault();
     $$('#mTiles .xm-tile')[mSel].click();

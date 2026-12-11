@@ -157,7 +157,7 @@ function startTutorial() {
   const back = () => {
     const c = $('#tutCard');
     if (c) c.remove();
-    show('help', true);
+    show('tutorial', true);
   };
   startGame({ home: T0, away: T1, ctrl: ['p1', 'cpu'], qlen: 600, diff: 0, onEnd: back, onQuit: back });
   const g = G;
@@ -236,7 +236,7 @@ function tutCard() {
     $('#tutExit').onclick = () => {
       c.remove();
       G = null;
-      show('help', true);
+      show('tutorial', true);
     };
     return;
   }
@@ -523,7 +523,33 @@ function tutTick(dt) {
     steer(e, { x: h.x + out * sp[0], y: sp[1] }, 0.6);
   };
 }
-{
-  const b = $('#tutGo');
-  if (b) b.onclick = startTutorial;
+/* the Tutorial page: what you'll learn, then a start button */
+const TUT_PARTS = [
+  ['Offense', 'Dribble, sprint, shake a defender, pass and score.', s => s.side === 'o'],
+  ['Defense', 'Switch players, steal, contest and block.', s => s.side === 'd'],
+];
+function tutPage() {
+  const v = $('#v-tutorial');
+  if (!v) return;
+  const m = tutMode(),
+    steps = tutSteps(),
+    how = { kb: 'keyboard', pad: 'gamepad', touch: 'touch screen' }[m];
+  v.innerHTML = `<div class="pgh"><div><div class="pgh-k">Learn to play</div><h1>The <span>Tutorial</span></h1><p>A guided practice against a CPU team, about five minutes. Nothing counts and the clock is off. Prompts are shown for your ${how}.</p></div><button class="pri tut-go" id="tutGo">▶ Start the tutorial</button></div>
+    <div class="tut-parts">${TUT_PARTS.map(
+      ([n, d, f], i) =>
+        `<div class="panel tut-part"><div class="tut-n">Part ${i + 1}</div><h3>${n}</h3><p class="note">${d}</p><ol>${steps
+          .filter(s => f(s) && !s.info)
+          .map(s => `<li>${esc(s.t)}</li>`)
+          .join('')}</ol></div>`
+    ).join(
+      ''
+    )}<div class="panel tut-part"><div class="tut-n">Part 3</div><h3>Everything else</h3><p class="note">Post moves, set plays, timeouts, fouls and the camera, in a quick list at the end.</p><ol><li>Post up</li><li>Call a play</li><li>Timeouts and pausing</li><li>2D and 3D views</li></ol></div></div>
+    <p class="note tut-foot">Want the full list of keys? See <a href="#" data-goto="help">Controls</a>.</p>`;
+  $('#tutGo').onclick = startTutorial;
 }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-goto]');
+  if (!t) return;
+  e.preventDefault();
+  show(t.dataset.goto);
+});

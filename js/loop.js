@@ -641,7 +641,7 @@ function draw2D() {
   const g = G;
   if (!g || !CW) return;
   {
-    const key = g.teams[0].id + CW + (g.park ? 'p' + g.tod : '');
+    const key = g.teams[0].id + CW + (g.park ? 'p' + g.tod : typeof COS !== 'undefined' ? COS.floor().k : '');
     if (!courtImg || courtFor !== key) {
       courtImg = buildCourt(g.teams[0]);
       courtFor = key;
@@ -799,7 +799,7 @@ function draw2D() {
       cx.fillStyle = e.human === 'p1' ? '#7dd3fc' : e.human === 'p2' ? '#f9a8d4' : '#fff';
       cx.fillText(lbl, x, y + r + 1.2 * S);
       const st = stamOf(e);
-      cx.fillStyle = st > 0.6 ? '#4ade80' : st > 0.35 ? '#fbbf24' : '#f87171';
+      cx.fillStyle = stamCol(st);
       cx.fillRect(x - w / 2, y + r + 1.95 * S, w * st, Math.max(2, 0.2 * S));
     }
     if (e.sm != null && !g.rp) {
@@ -809,13 +809,18 @@ function draw2D() {
         bw = 1 * S;
       cx.fillStyle = 'rgba(0,0,0,.6)';
       cx.fillRect(bx, by, bw, bh);
-      cx.fillStyle = 'rgba(74,222,128,.3)';
+      const PL = pal();
+      cx.fillStyle = `rgba(${PL.ok},.3)`;
       cx.fillRect(bx, by + bh * (1 - 1.01 / 1.15), bw, bh * (0.32 / 1.15));
-      cx.fillStyle = 'rgba(74,222,128,.75)';
+      cx.fillStyle = `rgba(${PL.ok},.75)`;
       cx.fillRect(bx, by + bh * (1 - (0.85 + perfWin(e)) / 1.15), bw, Math.max(1.5, bh * ((2 * perfWin(e)) / 1.15)));
-      cx.fillStyle = Math.abs(e.sm - 0.85) < perfWin(e) ? '#4ade80' : Math.abs(e.sm - 0.85) < 0.16 ? '#bbf7d0' : '#fff';
+      cx.fillStyle = Math.abs(e.sm - 0.85) < perfWin(e) ? PL.okH : Math.abs(e.sm - 0.85) < 0.16 ? PL.near : '#fff';
       const f = Math.min(1, e.sm / 1.15);
       cx.fillRect(bx, by + bh * (1 - f), bw, bh * f);
+      if (cbOn()) {
+        cx.fillStyle = '#fff';
+        cx.fillRect(bx - 0.25 * S, by + bh * (1 - 0.85 / 1.15) - 1, bw + 0.5 * S, 2);
+      }
     }
   }
   // ball

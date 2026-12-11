@@ -444,8 +444,9 @@ function draw3D() {
       c2 = P(95.5, 51.5),
       c3 = P(-1.5, 51.5);
     const wg = cx.createLinearGradient(0, c0.y, 0, c2.y);
-    wg.addColorStop(0, '#c99258');
-    wg.addColorStop(1, '#e2b07a');
+    const F3 = typeof COS !== 'undefined' ? COS.floor().f3 : ['#c99258', '#e2b07a'];
+    wg.addColorStop(0, F3[0]);
+    wg.addColorStop(1, F3[1]);
     poly([c0, c1, c2, c3], wg);
     cx.lineWidth = 1;
     for (let y = -1.5; y <= 51.5; y += 1.1) {
@@ -797,8 +798,8 @@ function draw3D() {
       if (b.state === 'shot' && b.green) {
         const r = Math.max(6, 1.1 * p.s);
         const gr = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-        gr.addColorStop(0, 'rgba(74,222,128,.75)');
-        gr.addColorStop(1, 'rgba(74,222,128,0)');
+        gr.addColorStop(0, `rgba(${pal().ok},.75)`);
+        gr.addColorStop(1, `rgba(${pal().ok},0)`);
         cx.fillStyle = gr;
         cx.beginPath();
         cx.arc(p.x, p.y, r, 0, 7);
@@ -843,7 +844,7 @@ function draw3D() {
       const st = stamOf(e);
       cx.fillStyle = 'rgba(10,11,14,.75)';
       cx.fillRect(top.x - w / 2, top.y - 3, w, 4);
-      cx.fillStyle = st > 0.6 ? '#4ade80' : st > 0.35 ? '#fbbf24' : '#f87171';
+      cx.fillStyle = stamCol(st);
       cx.fillRect(top.x - w / 2, top.y - 3, w * st, 4);
     }
     if (e.stun > 0 && fallAng(e) < 0.6) {
@@ -863,13 +864,18 @@ function draw3D() {
         by = mid.y - bh * 0.7;
       cx.fillStyle = 'rgba(0,0,0,.65)';
       cx.fillRect(bx, by, bw, bh);
-      cx.fillStyle = 'rgba(74,222,128,.3)';
+      const PL = pal();
+      cx.fillStyle = `rgba(${PL.ok},.3)`;
       cx.fillRect(bx, by + bh * (1 - 1.04 / 1.15), bw, bh * (0.38 / 1.15));
-      cx.fillStyle = 'rgba(74,222,128,.8)';
+      cx.fillStyle = `rgba(${PL.ok},.8)`;
       cx.fillRect(bx, by + bh * (1 - (0.85 + perfWin(e)) / 1.15), bw, Math.max(1.5, bh * ((2 * perfWin(e)) / 1.15)));
-      cx.fillStyle = Math.abs(e.sm - 0.85) < perfWin(e) ? '#4ade80' : Math.abs(e.sm - 0.85) < 0.19 ? '#bbf7d0' : '#fff';
+      cx.fillStyle = Math.abs(e.sm - 0.85) < perfWin(e) ? PL.okH : Math.abs(e.sm - 0.85) < 0.19 ? PL.near : '#fff';
       const fr = Math.min(1, e.sm / 1.15);
       cx.fillRect(bx, by + bh * (1 - fr), bw, bh * fr);
+      if (cbOn()) {
+        cx.fillStyle = '#fff';
+        cx.fillRect(bx - 3, by + bh * (1 - 0.85 / 1.15) - 1, bw + 6, 2);
+      }
     }
   }
   if (g.sfb) {
@@ -902,7 +908,7 @@ function draw3D() {
       cxm = bx + bw / 2;
     cx.fillStyle = 'rgba(255,255,255,.12)';
     cx.fillRect(bx, by, bw, 5);
-    cx.fillStyle = 'rgba(74,222,128,.85)';
+    cx.fillStyle = `rgba(${pal().ok},.85)`;
     cx.fillRect(cxm - F.pw * sc, by, Math.max(2, 2 * F.pw * sc), 5);
     const mx = clamp(cxm + F.off * sc, bx, bx + bw);
     cx.fillStyle = '#fff';

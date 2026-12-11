@@ -81,3 +81,11 @@ function confirmBox(html, yes, yesLabel = 'Yes', no) {
   };
   $('#mYes').focus();
 }
+
+/* colors for meters and bars; colorblind mode (js/a11y.js) swaps green for blue and red for magenta */
+const cbOn = () => typeof A11Y !== 'undefined' && !!A11Y.cb;
+const pal = () =>
+  cbOn()
+    ? { ok: '56,189,248', okH: '#38bdf8', near: '#bae6fd', st: ['#38bdf8', '#fde047', '#e879f9'] }
+    : { ok: '74,222,128', okH: '#4ade80', near: '#bbf7d0', st: ['#4ade80', '#fbbf24', '#f87171'] };
+const stamCol = s => pal().st[s > 0.6 ? 0 : s > 0.35 ? 1 : 2];

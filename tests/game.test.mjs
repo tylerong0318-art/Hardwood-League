@@ -43,7 +43,7 @@ export default [
     name: 'every screen opens without errors (server)',
     async fn({ browser, url }) {
       const p = await open(browser, url);
-      for (const v of ['menu', 'home', 'rosters', 'trophies', 'help', 'season', 'online', 'menu']) {
+      for (const v of ['menu', 'home', 'rosters', 'trophies', 'help', 'tutorial', 'shop', 'season', 'online', 'menu']) {
         await p.evaluate(v => show(v, true), v);
         await wait(300);
       }
@@ -86,14 +86,14 @@ export default [
     },
   },
   {
-    name: '3v3: games go to 11 or 12 (win by two); winner’s ball and loser’s ball settings both work',
+    name: '3v3: games go to 11 or 21 (win by two); winner’s ball and loser’s ball settings both work',
     async fn({ browser, url }) {
       const p = await open(browser, url);
       const games = [];
       for (let i = 0; i < 2; i++) {
-        await startCpuGame(p, '3', { rule: 'winner', to: i ? '12' : '11' });
+        await startCpuGame(p, '3', { rule: 'winner', to: i ? '21' : '11' });
         const tg = await p.evaluate(() => G.target);
-        games.push({ ...(await p.evaluate(PLAY_OUT)), tg, want: i ? 12 : 11 });
+        games.push({ ...(await p.evaluate(PLAY_OUT)), tg, want: i ? 21 : 11 });
       }
       await startCpuGame(p, '3', { rule: 'loser', tod: 'night', to: '11' });
       const lg = await p.evaluate(PLAY_OUT);
@@ -551,7 +551,7 @@ export default [
     async fn({ browser, url }) {
       const p = await open(browser, url);
       await p.evaluate(() => {
-        show('help', true);
+        show('tutorial', true);
         document.querySelector('#tutGo').click();
       });
       await wait(400);
@@ -857,6 +857,295 @@ export default [
         assert(calm ? !r.tr : /scale/.test(r.tr), `reduced=${calm} transform=${r.tr}`);
         assert(r.rumbles.length === 1 && r.rumbles[0] === 111, 'rumble went to the wrong side: ' + r.rumbles);
       }
+    },
+  },
+  {
+    name: 'coins: daily 1v1 is one-on-one to 11, a win pays out, the shop buys and equips',
+    async fn({ browser, url }) {
+      const p = await open(browser, url);
+      const r = await p.evaluate(() => {
+        localStorage.removeItem('hwl-coins');
+        COINS = coinsLoad();
+        show('shop', true);
+        const d = dailyList().find(x => x.kind === '1v1'),
+          btn = document.querySelector(`[data-ch1="${d.id}"]`);
+        btn.click();
+        const g = G,
+          one = { n: g.N, per: [0, 1].map(t => g.P.filter(e => e.t === t).length), target: g.target, park: g.park };
+        g.intro = 0;
+        g.score = [11, 4];
+        finish();
+        const earn = document.querySelector('.coin-earn') && document.querySelector('.coin-earn').textContent,
+          bal = COINS.bal,
+          done = dailyList().find(x => x.id === d.id).done;
+        document.querySelector('#ovGo').click();
+        /* spend: buy the cheapest ball, it equips */
+        COINS.bal = 1000;
+        show('shop', true);
+        const it = SHOP.filter(i => i.cat === 'ball' && i.p > 0).sort((a, b) => a.p - b.p)[0];
+        document.querySelector(`[data-buy="ball:${it.k}"]`).click();
+        return {
+          one,
+          earn,
+          bal,
+          done,
+          reward: d.r,
+          after: COINS.bal,
+          price: it.p,
+          eq: COINS.eq.ball,
+          k: it.k,
+          ball: COS.ball() === it.c,
+        };
+      });
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(
+        r.one.n === 1 && r.one.per.join() === '1,1' && r.one.target === 11 && r.one.park,
+        '1v1 setup: ' + JSON.stringify(r.one)
+      );
+      assert(r.done && r.bal === 10 + 15 + r.reward, `1v1 win paid ${r.bal}, wanted ${10 + 15 + r.reward}`);
+      assert(/coins/.test(r.earn || ''), 'no coin summary on the final screen');
+      assert(r.after === 1000 - r.price && r.eq === r.k && r.ball, 'shop buy/equip: ' + JSON.stringify(r));
+    },
+  },
+  {
+    name: 'alley-oop: a lob to an athletic teammate by the rim is caught in the air and dunked',
+    async fn({ browser, url }) {
+      const p = await open(browser, url);
+      await startCpuGame(p, '5');
+      const r = await p.evaluate(() => {
+        G.intro = 0;
+        for (let i = 0; i < 600 && !(G.ball.state === 'held' && G.ball.holder && !G.inb); i++) update(1 / 30);
+        const e = G.ball.holder,
+          t = e.t,
+          h = atk(t),
+          m = G.P.find(q => q.t === t && q !== e),
+          side = h.x < 47 ? 1 : -1;
+        Object.assign(m.pl, { ins: 90, h: 82, spd: 88 });
+        m.x = h.x + side * 6;
+        m.y = h.y + 2;
+        e.x = h.x + side * 26;
+        e.y = 20;
+        for (const o of G.P) if (o.t !== t) Object.assign(o, { x: 47, y: 46 });
+        const s0 = G.score[t];
+        passBall(e, m, true);
+        let kind = null;
+        for (let i = 0; i < 150; i++) {
+          update(1 / 30);
+          if (G.ball.shot && G.ball.shot.e === m) kind = G.ball.shot.kind;
+        }
+        return { lob: true, kind, pts: G.score[t] - s0 };
+      });
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(r.kind === 'DUNK', 'the catch did not turn into a dunk: ' + r.kind);
+    },
+  },
+  {
+    name: '3v3 tournament: eight squads, three rounds, the bracket finishes and pays only for wins',
+    async fn({ browser, url }) {
+      const p = await open(browser, url);
+      const r = await p.evaluate(async () => {
+        localStorage.removeItem('hwl-tour');
+        TOUR = null;
+        show('shop', true);
+        document.querySelector('[data-tnew="21"]').click();
+        const squads = TOUR.sq.length,
+          sizes = TOUR.sq.every(s => s.ids.length === 3),
+          uniq = new Set(TOUR.sq.flatMap(s => s.ids)).size,
+          bal0 = COINS.bal;
+        let wins = 0,
+          games = 0;
+        while (document.querySelector('#tPlay') && games < 3) {
+          document.querySelector('#tPlay').click();
+          games++;
+          const g0 = G;
+          g0.intro = 0;
+          const n = [0, 1].map(t => g0.P.filter(e => e.t === t).length).join();
+          if (n !== '3,3' || g0.target !== 21) return { bad: n + ' to ' + g0.target };
+          const win = Math.random() < 0.5;
+          g0.score = win ? [21, 13] : [13, 21];
+          wins += win;
+          finish();
+          document.querySelector('#ovGo').click();
+          await new Promise(r => setTimeout(r, 30));
+        }
+        return {
+          squads,
+          sizes,
+          uniq,
+          games,
+          wins,
+          champ: TOUR.champ != null,
+          rounds: TOUR.r.length,
+          paid: TOUR.paid,
+          won: TOUR.sq[TOUR.champ].me,
+          bracket: document.querySelectorAll('.tb-m').length,
+        };
+      });
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(!r.bad, 'tournament game setup: ' + r.bad);
+      assert(r.squads === 8 && r.sizes && r.uniq === 24, 'squads: ' + JSON.stringify(r));
+      assert(r.champ && r.rounds === 3 && r.bracket === 7, 'bracket did not finish: ' + JSON.stringify(r));
+      assert(r.paid === r.wins * 20 + (r.won ? 120 : 0), 'tournament pay: ' + JSON.stringify(r));
+    },
+  },
+  {
+    name: 'adaptive difficulty follows the score; the shot chart matches the box score',
+    async fn({ browser, url }) {
+      const p = await open(browser, url);
+      await startCpuGame(p, '5');
+      const r = await p.evaluate(() => {
+        G.intro = 0;
+        G.diff = 3;
+        const lv = [];
+        for (const sc of [
+          [50, 50],
+          [40, 60],
+          [60, 40],
+        ]) {
+          G.score = sc;
+          lv.push(diffLevel(0));
+        }
+        G.score = [0, 0];
+        G.diff = 1;
+        const g0 = G;
+        for (let s = 0; s < 60000 && G === g0 && G.state !== 'final'; s++) {
+          if (G.state === 'break') G.cont();
+          update(1 / 30);
+        }
+        const out = { lv, final: G.state === 'final', teams: [] };
+        for (const t of [0, 1]) {
+          let fga = 0,
+            fgm = 0;
+          for (const id in G.box) if (G.box[id].t === t) ((fga += G.box[id].fga || 0), (fgm += G.box[id].fgm || 0));
+          const L0 = shotList(G, t);
+          out.teams.push({ fga, fgm, n: L0.length, m: L0.filter(x => x.make).length });
+        }
+        out.svg = document.querySelectorAll('#ov .sc svg').length;
+        return out;
+      });
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(r.lv[0] === 1 && r.lv[1] > 1.9 && r.lv[2] < 0.1, 'adaptive levels: ' + r.lv);
+      assert(r.final && r.svg === 2, 'no shot charts on the final screen');
+      for (const t of r.teams) assert(t.fga === t.n && t.fgm === t.m, 'chart vs box: ' + JSON.stringify(r.teams));
+    },
+  },
+  {
+    name: 'accessibility: remapped keys drive the game and show in hints; colorblind mode dresses teams light vs dark',
+    async fn({ browser, url }) {
+      const p = await open(browser, url);
+      await p.evaluate(() => {
+        localStorage.removeItem('hwl-a11y');
+        show('help', true);
+      });
+      await p.click('[data-km="pass"]');
+      await p.keyboard.press('KeyJ');
+      await p.click('#a11yCb');
+      const r = await p.evaluate(async () => {
+        startGame({ home: L.teams[0], away: L.teams[1], ctrl: ['p1', 'cpu'], onEnd() {}, onQuit() {} });
+        await new Promise(r => setTimeout(r, 50));
+        const legend = [...document.querySelectorAll('#legend kbd')].map(k => k.textContent);
+        INP.p1.cur = {};
+        keys.KeyJ = true;
+        readInput('p1', 'solo', 9);
+        const pj = INP.p1.passDown;
+        keys.KeyJ = false;
+        INP.p1.cur = {};
+        keys.KeyQ = true;
+        readInput('p1', 'solo', 9);
+        const pq = INP.p1.passDown;
+        keys.KeyQ = false;
+        return {
+          pj: !!pj,
+          pq: !!pq,
+          legend,
+          k0: lum(kitOf(0).jer),
+          k1: lum(kitOf(1).jer),
+          saved: store.get('hwl-a11y'),
+        };
+      });
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(r.pj && !r.pq, `J should pass and Q should not (J ${r.pj}, Q ${r.pq})`);
+      assert(r.legend.includes('J') && !r.legend.includes('Q'), 'legend: ' + r.legend);
+      assert(Math.abs(r.k0 - r.k1) > 0.5, 'kits too alike in colorblind mode');
+      assert(r.saved.cb && r.saved.keys.pass === 'KeyJ', 'settings not saved');
+    },
+  },
+  {
+    name: 'fixes: new floor shows in the 2D court, turbo only lobs to real alley-oop targets, damaged saves are ignored',
+    async fn({ browser, url }) {
+      /* damaged saved data must not break any page */
+      const bad = await open(browser, url, {
+        before: () => {
+          localStorage.setItem('hwl-coins', '{"bal":"abc","own":5,"eq":null,"day":{"key":"x","list":"no"},"week":7}');
+          localStorage.setItem('hwl-tour', '{"sq":[1,2],"r":"x"}');
+          localStorage.setItem('hwl-a11y', '{"cb":1,"keys":{"pass":"NotAKey","bogus":"KeyP"}}');
+        },
+      });
+      const br = await bad.evaluate(() => {
+        for (const v of ['shop', 'help', 'tutorial']) show(v, true);
+        return { bal: COINS.bal, tour: TOUR, pass: KB.p1.pass.join() };
+      });
+      await bad.close();
+      assert(!bad.errors.length, 'damaged saves: ' + bad.errors.join('\n'));
+      assert(br.bal === 0 && br.tour === null && br.pass === 'KeyQ', 'damaged saves were used: ' + JSON.stringify(br));
+
+      const p = await open(browser, url);
+      await startCpuGame(p, '5');
+      const r = await p.evaluate(() => {
+        const out = {};
+        /* the 2D court is cached, so a different floor has to make a different cache key */
+        G.intro = 0;
+        if (view3d) toggleView();
+        draw();
+        const k1 = courtFor;
+        COINS.own.push('floor:walnut');
+        COINS.eq.floor = 'walnut';
+        draw();
+        out.floorKey = k1 !== courtFor;
+        /* turbo + pass: a lob only if the receiver can finish an alley-oop */
+        for (let i = 0; i < 600 && !(G.ball.state === 'held' && G.ball.holder && !G.inb); i++) update(1 / 30);
+        const e = G.ball.holder,
+          t = e.t,
+          h = atk(t),
+          side = h.x < 47 ? 1 : -1,
+          m = G.P.find(q => q.t === t && q !== e);
+        e.human = 'p1';
+        Object.assign(m.pl, { ins: 90, h: 82, spd: 88 });
+        m.x = h.x + side * 28;
+        m.y = 10;
+        e.x = h.x + side * 32;
+        e.y = 14;
+        const far = canOop(m, 18);
+        passBall(e, m, far);
+        out.farLob = G.ball.oop;
+        give(e);
+        m.x = h.x + side * 12;
+        m.y = h.y;
+        passBall(e, m, canOop(m, 18));
+        out.nearLob = G.ball.oop;
+        /* a daily list made while another league is loaded still uses quick-play players */
+        COINS.day = null;
+        const keep = L;
+        L = { players: {}, teams: [] };
+        G.coinsDone = false;
+        G.ctrl = ['p1', 'cpu'];
+        coinsGameOver(G);
+        out.leagueBack = L.teams.length === 0 && Object.keys(L.players).length === 0;
+        L = keep;
+        const d = COINS.day && COINS.day.list.find(x => x.kind === '1v1');
+        out.dayOk = !!(d && L.players[d.me] && L.players[d.opp]);
+        return out;
+      });
+      await p.close();
+      assert(!p.errors.length, p.errors.join('\n'));
+      assert(r.floorKey, 'equipping a floor did not change the cached 2D court');
+      assert(!r.farLob && r.nearLob, 'turbo pass: far target lob=' + r.farLob + ', near target lob=' + r.nearLob);
+      assert(r.leagueBack && r.dayOk, 'daily list used the wrong league: ' + JSON.stringify(r));
     },
   },
 ];
